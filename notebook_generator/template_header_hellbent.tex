@@ -1,0 +1,77 @@
+\documentclass[10pt,a4paper,oneside]{article}
+
+\usepackage{multicol}
+\usepackage[english]{babel}
+\usepackage{listings}
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{landscape,a4paper,tmargin=0.95cm,bmargin=0.55cm,lmargin=0.55cm,rmargin=0.55cm,headsep=0.15cm,headheight=0.4cm,footskip=0.3cm}
+
+\definecolor{dkgreen}{rgb}{0,0.5,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+\definecolor{fnred}{rgb}{0.78,0.12,0.05}
+\definecolor{typeteal}{rgb}{0.5,0.0,0.5}
+
+% Dense code style
+\newcommand{\codesize}{\fontsize{6.6}{7.4}\selectfont}
+\lstset{frame=t,
+  language=C++,
+  aboveskip=0.3mm,
+  belowskip=0.3mm,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  basicstyle={\codesize\ttfamily},
+  numbers=none,
+  keywordstyle=\color{blue},
+  keywordstyle=[2]\color{typeteal},
+  morekeywords=[2]{ll,ld,ull,lll,vi,vvi,vl,vll,pii,pll,vpi,vpii,vector,pair,string,map,set,multiset,multimap,unordered_map,unordered_set,deque,queue,stack,priority_queue,bitset,array,complex,size_t,__int128,tuple,mt19937,mt19937_64,gp_hash_table,cc_hash_table,tree,uint64_t,int64_t,uint32_t},
+  emphstyle=\color{fnred}\bfseries,
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=false,
+  postbreak=\mbox{$\hookrightarrow$\space},
+  tabsize=2,
+  extendedchars=true,
+  inputencoding=utf8
+}
+
+% Compact section headings
+\titleformat{\section}{\normalsize\bfseries}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\small\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\footnotesize\bfseries}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{3pt}{1pt}
+\titlespacing*{\subsection}{0pt}{2pt}{0pt}
+\titlespacing*{\subsubsection}{0pt}{2pt}{0pt}
+
+\setlength{\columnsep}{0.12in}
+\setlength{\columnseprule}{0.4pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[R]{\small\thepage}
+\fancyhead[L]{\small ${initials}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries ${author}}\\[2pt]
+{\small Team Notebook}
+\end{center}
+
+\begin{multicols}{3}
+\scriptsize
+\setcounter{tocdepth}{2}
+\tableofcontents
+\end{multicols}
+
+\begin{multicols}{3}

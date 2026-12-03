@@ -1,0 +1,3564 @@
+\documentclass[10pt,a4paper,onesided]{article}
+
+\usepackage{multicol}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{listings}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{amsmath}
+\usepackage{verbatim}
+\usepackage{hyperref}
+\usepackage{color}
+\usepackage{geometry}
+
+\geometry{verbose,landscape,a4paper,tmargin=2cm,bmargin=1.5cm,lmargin=1cm,rmargin=1cm}
+
+\usepackage{listings}
+\usepackage{color}
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset{frame=tb,
+  language=C++,
+  aboveskip=1mm,
+  belowskip=1mm,
+  showstringspaces=false,
+  columns=flexible,
+  basicstyle={\footnotesize\ttfamily},
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=false,
+  tabsize=1
+}
+
+\setlength{\columnsep}{0.1in}
+\setlength{\columnseprule}{1px}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[R]{\thepage}
+\fancyhead[L]{BUET\_PopCorn}
+
+\begin{document}
+
+\title{Team Notebook}
+\author{BUET\_PopCorn (Ragib, Fayeem, Fahim)}
+\maketitle
+
+\begin{multicols}{3}
+\tableofcontents
+\end{multicols}
+
+\pagebreak
+
+\begin{multicols}{3}
+\lstloadlanguages{C++,Java}
+
+\section{Cp-templates\_rgb}
+
+\subsection{Combinatorics}
+
+\subsubsection{matrix\_exponentiation}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int mod = 998244353;
+
+struct Mat {
+  int n, m;
+  vector<vector<int>> a;
+  Mat() { }
+  Mat(int _n, int _m) {n = _n; m = _m; a.assign(n, vector<int>(m, 0)); }
+  Mat(vector< vector<int> > v) { n = v.size(); m = n ? v[0].size() : 0; a = v; }
+  inline void make_unit() {
+    assert(n == m);
+    for (int i = 0; i < n; i++)  {
+      for (int j = 0; j < n; j++) a[i][j] = i == j;
+    }
+  }
+  inline Mat operator + (const Mat &b) {
+    assert(n == b.n && m == b.m);
+    Mat ans = Mat(n, m);
+    for(int i = 0; i < n; i++) {
+      for(int j = 0; j < m; j++) {
+        ans.a[i][j] = (a[i][j] + b.a[i][j]) % mod;
+      }
+    }
+    return ans;
+  } 
+  inline Mat operator - (const Mat &b) {
+    assert(n == b.n && m == b.m);
+    Mat ans = Mat(n, m);
+    for(int i = 0; i < n; i++) {
+      for(int j = 0; j < m; j++) {
+        ans.a[i][j] = (a[i][j] - b.a[i][j] + mod) % mod;
+      }
+    }
+    return ans;
+  }
+  inline Mat operator * (const Mat &b) {
+    assert(m == b.n);
+    Mat ans = Mat(n, b.m);
+    for(int i = 0; i < n; i++) {
+      for(int j = 0; j < b.m; j++) {
+        for(int k = 0; k < m; k++) {
+          ans.a[i][j] = (ans.a[i][j] + 1LL * a[i][k] * b.a[k][j] % mod) % mod;
+        }
+      }
+    }
+    return ans;
+  }
+  inline Mat pow(long long k) {
+    assert(n == m);
+    Mat ans(n, n), t = a; ans.make_unit();
+    while (k) {
+      if (k & 1) ans = ans * t;
+      t = t * t;
+      k >>= 1;
+    }
+    return ans;
+  }
+  inline Mat& operator += (const Mat& b) { return *this = (*this) + b; }
+  inline Mat& operator -= (const Mat& b) { return *this = (*this) - b; }
+  inline Mat& operator *= (const Mat& b) { return *this = (*this) * b; }
+  inline bool operator == (const Mat& b) { return a == b.a; }
+  inline bool operator != (const Mat& b) { return a != b.a; }
+};
+
+int32_t main() {
+  ios_base::sync_with_stdio(0);
+  cin.tie(0);
+  int n; long long k; cin >> n >> k;
+  Mat a(n, n);
+  for (int i = 0; i < n; i++) {
+    for (int j = 0; j < n; j++) {
+      cin >> a.a[i][j];
+    }
+  } 
+  Mat ans = a.pow(k);
+  for (int i = 0; i < n; i++) {
+    for (int j = 0; j < n; j++) {
+      cout << ans.a[i][j] << ' ';
+    }
+    cout << '\n';
+  }
+  return 0;
+}\end{lstlisting}
+
+\subsubsection{ncr\_anymod}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 1e6 + 9;
+using ll = long long;
+
+int power(long long n, long long k, const int mod) {
+  int ans = 1 % mod; n %= mod; if (n < 0) n += mod;
+  while (k) {
+    if (k & 1) ans = (long long) ans * n % mod;
+    n = (long long) n * n % mod;
+    k >>= 1;
+  }
+  return ans;
+}
+ll extended_euclid(ll a, ll b, ll &x, ll &y) {
+  if (b == 0) {
+    x = 1; y = 0;
+    return a;
+  }
+  ll x1, y1;
+  ll d = extended_euclid(b, a % b, x1, y1);
+  x = y1;
+  y = x1 - y1 * (a / b);
+  return d;
+}
+ll inverse(ll a, ll m) {
+  ll x, y;
+  ll g = extended_euclid(a, m, x, y);
+  if (g != 1) return -1;
+  return (x % m + m) % m;
+}
+// returns n! % mod without taking all the multiple factors of p into account that appear in the factorial
+// mod = multiple of p
+// O(mod) * log(n)
+int factmod(ll n, int p, const int mod) {
+  vector<int> f(mod + 1);
+  f[0] = 1 % mod;
+  for (int i = 1; i <= mod; i++) {
+    if (i % p) f[i] = 1LL * f[i - 1] * i % mod;
+    else f[i] = f[i - 1];
+  }
+  int ans = 1 % mod;
+  while (n > 1) {
+    ans = 1LL * ans * f[n % mod] % mod;
+    ans = 1LL * ans * power(f[mod], n / mod, mod) % mod;
+    n /= p;
+  }
+  return ans; 
+}
+ll multiplicity(ll n, int p) {
+  ll ans = 0;
+  while (n) {
+    n /= p;
+    ans += n;
+  }
+  return ans;
+}
+// C(n, r) modulo p^k
+// O(p^k log n)
+int ncr(ll n, ll r, int p, int k) {
+  if (n < r or r < 0) return 0;
+  int mod = 1;
+  for (int i = 0; i < k; i++) {
+    mod *= p;
+  }
+  ll t = multiplicity(n, p) - multiplicity(r, p) - multiplicity(n - r, p);
+  if (t >= k) return 0;
+  int ans = 1LL * factmod(n, p, mod) * inverse(factmod(r, p, mod), mod) % mod * inverse(factmod(n - r, p, mod), mod) % mod;
+  ans = 1LL * ans * power(p, t, mod) % mod;
+  return ans;
+}
+// finds x such that x % m1 = a1, x % m2 = a2. m1 and m2 may not be coprime
+// here, x is unique modulo m = lcm(m1, m2). returns (x, m). on failure, m = -1.
+pair<ll, ll> CRT(ll a1, ll m1, ll a2, ll m2) {
+  ll p, q;
+  ll g = extended_euclid(m1, m2, p, q);
+  if (a1 % g != a2 % g) return make_pair(0, -1);
+  ll m = m1 / g * m2;
+  p = (p % m + m) % m;
+  q = (q % m + m) % m;
+  return make_pair((p * a2 % m * (m1 / g) % m + q * a1 % m * (m2 / g) % m) %  m, m);
+}
+int spf[N];
+vector<int> primes;
+void sieve() {
+  for(int i = 2; i < N; i++) {
+    if (spf[i] == 0) spf[i] = i, primes.push_back(i);
+    int sz = primes.size();
+    for (int j = 0; j < sz && i * primes[j] < N && primes[j] <= spf[i]; j++) {
+      spf[i * primes[j]] = primes[j];
+    }
+  }
+}
+// O(m log(n) log(m))
+int ncr(ll n, ll r, int m) {
+  if (n < r or r < 0) return 0;
+  pair<ll, ll> ans({0, 1});
+  while (m > 1) {
+    int p = spf[m], k = 0, cur = 1;
+    while (m % p == 0) {
+      m /= p; cur *= p;
+      ++k;
+    }
+    ans = CRT(ans.first, ans.second, ncr(n, r, p, k), cur);
+  }
+  return ans.first;
+}
+
+// O(MAXN+log(m)) precompute
+// O(1) ncr compute
+long long MAXN = 1e6+7;
+vector<long long>factorial(MAXN+7);
+vector<long long>inverse_factorial(MAXN+7);
+long long m = 1e9+7;
+
+void precalcFacts(){
+    factorial[0] = 1;
+    for (int i = 1; i < MAXN; i++) {
+        factorial[i] = factorial[i - 1] * i % m;
+    }
+
+    inverse_factorial[MAXN-1] = modInverse(factorial[MAXN-1], m);
+
+    for (int i = MAXN-2; i >= 0; i--) {
+        inverse_factorial[i] = (inverse_factorial[i + 1] * (i+1)) % m;
+    }
+}
+
+long long nCr_reg(int n, int r) {
+    if (r < 0 || r > n) return 0;
+    return factorial[n] * inverse_factorial[r] % m * inverse_factorial[n - r] % m;
+}
+
+int32_t main() {
+  ios_base::sync_with_stdio(0);
+  cin.tie(0);
+  sieve();
+  int t; cin >> t;
+  while (t--) {
+    ll n, k; cin >> n >> k;
+    int m; cin >> m;
+    ll r = (n + k - 1) / k;
+    cout << r << ' ' << ncr((k - n % k) % k + r - 1, r - 1, m) << '\n';
+  }
+  return 0;
+}\end{lstlisting}
+
+\subsection{DataStructures}
+
+\subsubsection{Trie2}
+\begin{lstlisting}
+//mridul1809
+#include<bits/stdc++.h>
+using namespace std;
+class Trie {
+public:
+	//N is number of possible characters in a string
+	const static int N = 26;
+	//baseChar defines the base character for possible characters
+	//like '0' for '0','1','2'... as possible characters in string 
+    const static char baseChar = 'a';
+	struct TrieNode
+	{
+		int next[N];
+		//if isEnd is set to true , a string ended here
+		bool isEnd;
+		//freq is how many times this prefix occurs
+    	int freq;
+		TrieNode()
+		{
+			for(int i=0;i<N;i++)
+				next[i] = -1;
+			isEnd = false;
+			freq = 0;
+		}
+	};
+
+	//the implementation is via vector and each position in this vector
+	//is similar as new pointer in pointer type implementation
+	vector <TrieNode> tree;
+	//Base Constructor
+	Trie ()
+	{
+		tree.push_back(TrieNode());
+	}
+	//inserting a string in trie
+	void insert(const string &s)
+    {
+        int p = 0;
+        tree[p].freq++;
+        for(int i=0;i<s.size();i++)
+        {
+        	// tree[]
+            if(tree[p].next[s[i]-baseChar] == -1)
+            {
+                tree.push_back(TrieNode());
+                tree[p].next[s[i]-baseChar] = tree.size()-1;
+            }
+
+            p = tree[p].next[s[i]-baseChar];
+            tree[p].freq++;
+        }
+        tree[p].isEnd = true;
+    }
+
+    //check if a string exists as prefix
+    bool checkPrefix(const string &s)
+    {
+    	int p = 0;
+    	for(int i=0;i<s.size();i++)
+    	{
+    		if(tree[p].next[s[i]-baseChar] == -1)
+    			return false;
+
+    		p = tree[p].next[s[i]-baseChar];
+    	}
+    	return true;
+    }
+    //check is string exists
+    bool checkString(const string &s)
+    {
+    	int p = 0;
+    	for(int i=0;i<s.size();i++)
+    	{
+    		if(tree[p].next[s[i]-baseChar] == -1)
+    			return false;
+
+    		p = tree[p].next[s[i]-baseChar];
+    	}
+
+    	return tree[p].isEnd;
+    }
+    //persistent insert
+    //returns location of new head
+    int persistentInsert(int head , const string &s)
+    {
+    	int old = head;
+    	tree.push_back(TrieNode());
+    	int now = tree.size()-1;
+    	int newHead = now;
+    	int i,j;
+    	for(i=0;i<s.size();i++)
+    	{
+    		if(old == -1)
+    		{
+    			tree.push_back(TrieNode());
+    			tree[now].next[s[i]-baseChar] = tree.size() - 1;
+    			tree[now].freq++;
+    			now = tree[now].next[s[i]-baseChar];
+    			continue;
+    		}
+    		for(j=0;j<N;j++)
+    			tree[now].next[j] = tree[old].next[j];
+    		tree[now].freq = tree[old].freq;
+    		tree[now].isEnd = tree[old].isEnd;
+
+    		tree[now].freq++;
+    		
+    		tree.push_back(TrieNode());
+    		tree[now].next[s[i]-baseChar] = tree.size()-1;
+
+    		old = tree[old].next[s[i]-baseChar];
+    		now = tree[now].next[s[i]-baseChar];
+    	}
+
+    	tree[now].freq++;
+    	tree[now].isEnd = true;
+
+    	return newHead;
+    }
+
+    //persistent check prefix
+    bool persistentCheckPrefix(int head, const string &s)
+    {
+    	int p = head;
+    	for(int i=0;i<s.size();i++)
+    	{
+    		if(tree[p].next[s[i]-baseChar] == -1)
+    			return false;
+
+    		p = tree[p].next[s[i]-baseChar];
+    	}
+    	return true;
+    }
+
+    //persistent check string
+    bool persistentCheckString(int head, const string &s)
+    {
+    	int p = head;
+    	for(int i=0;i<s.size();i++)
+    	{
+    		if(tree[p].next[s[i]-baseChar] == -1)
+    			return false;
+
+    		p = tree[p].next[s[i]-baseChar];
+    	}
+    	return tree[p].isEnd;
+    }
+};
+
+string s,temp;
+int main()
+{
+    Trie trie = Trie();
+    cout << trie.checkString("hello") << endl;	//output : 0
+    trie.insert("hello");
+    cout << trie.checkPrefix("hell") << endl;	//output : 1
+    cout << trie.checkString("hell") << endl;	//output : 0
+    cout << trie.checkString("hello") << endl;	//output : 1
+    //Example for persistent trie 
+    Trie persistentTrie = Trie();
+    vector <int> heads;
+    //insert words 
+    heads.push_back(0);
+    heads.push_back(persistentTrie.persistentInsert(heads[heads.size()-1] , "hello"));
+    heads.push_back(persistentTrie.persistentInsert(heads[heads.size()-1] , "world"));
+    heads.push_back(persistentTrie.persistentInsert(heads[heads.size()-1] , "persistent"));
+    heads.push_back(persistentTrie.persistentInsert(heads[heads.size()-1] , "trie"));
+    cout << persistentTrie.persistentCheckString(heads[0] , "hello") << endl;	//output : 0
+    cout << persistentTrie.persistentCheckString(heads[1] , "hello") << endl;	//output : 1
+    cout << persistentTrie.persistentCheckString(heads[1] , "world") << endl;	//output : 0
+    cout << persistentTrie.persistentCheckString(heads[2] , "world") << endl;	//output : 1
+    cout << persistentTrie.persistentCheckString(heads[2] , "persistent") << endl;	//output : 0
+    cout << persistentTrie.persistentCheckString(heads[3] , "persistent") << endl;	//output : 1
+    cout << persistentTrie.persistentCheckString(heads[3] , "trie") << endl;	//output : 0
+    cout << persistentTrie.persistentCheckString(heads[4] , "trie") << endl;	//output : 1
+    return 0;
+}\end{lstlisting}
+
+\subsection{Graph}
+
+\subsubsection{binary\_lifting}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 3e5 + 9, LG = 18;
+
+vector<int> g[N];
+int par[N][LG + 1], dep[N], sz[N];
+void dfs(int u, int p = 0) {
+  par[u][0] = p;
+  dep[u] = dep[p] + 1;
+  sz[u] = 1;
+  for (int i = 1; i <= LG; i++) par[u][i] = par[par[u][i - 1]][i - 1];
+  for (auto v: g[u]) if (v != p) {
+    dfs(v, u);
+    sz[u] += sz[v];
+  }
+}
+int lca(int u, int v) {
+  if (dep[u] < dep[v]) swap(u, v);
+  for (int k = LG; k >= 0; k--) if (dep[par[u][k]] >= dep[v]) u = par[u][k];
+  if (u == v) return u;
+  for (int k = LG; k >= 0; k--) if (par[u][k] != par[v][k]) u = par[u][k], v = par[v][k];
+  return par[u][0];
+}
+int kth(int u, int k) {
+  assert(k >= 0);
+  for (int i = 0; i <= LG; i++) if (k & (1 << i)) u = par[u][i];
+  return u;
+}
+int dist(int u, int v) {
+  int l = lca(u, v);
+  return dep[u] + dep[v] - (dep[l] << 1);
+}
+//kth node from u to v, 0th node is u
+int go(int u, int v, int k) {
+  int l = lca(u, v);
+  int d = dep[u] + dep[v] - (dep[l] << 1);
+  assert(k <= d);
+  if (dep[l] + k <= dep[u]) return kth(u, k);
+  k -= dep[u] - dep[l];
+  return kth(v, dep[v] - dep[l] - k);
+}
+int32_t main() {
+  int n; cin >> n;
+  for (int i = 1; i < n; i++) {
+    int u, v; cin >> u >> v;
+    g[u].push_back(v);
+    g[v].push_back(u);
+  }
+  dfs(1);
+  int q; cin >> q;
+  while (q--) {
+    int u, v; cin >> u >> v;
+    cout << dist(u, v) << '\n';
+  }
+  return 0;
+}\end{lstlisting}
+
+\subsection{NumberTheory}
+
+\subsubsection{PrimeFactorisationSPF}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+ 
+using namespace std;
+const int MAX = 1e7+2;
+
+vector<int> primes;
+int spf[MAX + 1];  //SPF = Smallest prime factor
+
+//sieve variant of storing smallest prime factor as wess
+void sieve(){
+    for(int i = 2; i<MAX; i+=2)spf[i] = 2;
+    for (int i = 3; i <= MAX; ++i) {
+        if(spf[i] == 0){
+            //primes.push_back(i); // if necessary
+            spf[i] = i;
+            for(long long j = 1LL*i*i; j<=MAX; j+=i*2){
+                if(spf[j]==0)spf[j] = i;
+            }
+        }
+    }
+}
+//prime factorisation in O(log(n)) by precalculating SPF
+//works when n<=1e7
+void prime_factorisation(int x){
+    map<int,int>divs;
+    while(x>1){
+        int y = spf[x];
+        while(x%y==0){
+            x/=y;
+            divs[y]++;
+        }
+    }
+    for(auto e:divs)cout << e.first << " " << e.second << endl;
+}\end{lstlisting}
+
+\subsubsection{PrimeFactorisation\_PollardRho}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+typedef long long LL;
+typedef unsigned long long ULL;
+namespace Rho {
+    ULL mult(ULL a, ULL b, ULL mod) {
+        LL ret = a * b - mod * (ULL)(1.0L / mod * a * b);
+        return ret + mod * (ret < 0) - mod * (ret >= (LL) mod);
+    }
+    ULL power(ULL x, ULL p, ULL mod){
+        ULL s=1, m=x;
+        while(p) {
+            if(p&1) s = mult(s, m, mod);
+            p>>=1;
+            m = mult(m, m, mod);
+        }
+        return s;
+    }
+    vector<LL> bases = {2, 325, 9375, 28178, 450775, 9780504, 1795265022};
+    bool isprime(LL n) {
+        if (n<2)    return 0;
+        if (n%2==0)   return n==2;
+
+        ULL s = __builtin_ctzll(n-1), d = n>>s;
+        for (ULL x: bases) {
+            ULL p = power(x%n, d, n), t = s;
+            while (p!=1 && p!=n-1 && x%n && t--) p = mult(p, p, n);
+            if (p!=n-1 && t != s)               return 0;
+        }
+        return 1;
+    }
+    ///Returns a proper divisor if n is composite, n otherwise
+    ///Possible Optimization: use binary gcd for ~10% speedup
+    mt19937_64 rng(chrono::system_clock::now().time_since_epoch().count());
+    ULL FindFactor(ULL n) {
+        if (n == 1 || isprime(n))    return n;
+        ULL c = 1, x = 0, y = 0, t = 0, prod = 2, x0 = 1, q;
+        auto f = [&](ULL X) { return mult(X, X, n) + c;};
+
+        while (t++ % 128 or __gcd(prod, n) == 1) {
+            if (x == y) c = rng()%(n-1)+1, x = x0, y = f(x);
+            if ((q = mult(prod, max(x, y) - min(x, y), n))) prod = q;
+            x = f(x), y = f(f(y));
+        }
+        return __gcd(prod, n);
+    }
+    ///Returns all prime factors
+    vector<ULL> factorize(ULL x) {
+        if (x == 1)     return {};
+        ULL a = FindFactor(x), b = x/a;
+        if (a == x) return {a};
+        vector<ULL> L = factorize(a), R = factorize(b);
+        L.insert(L.end(), R.begin(), R.end());
+        return L;
+    }
+}
+int main(){
+    cout << Rho::FindFactor(100) << endl;
+}\end{lstlisting}
+
+\subsubsection{base\_transform}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+// string s1 = "123";
+// cout<<atoi(s1.c_str())<<endl;
+long long binaryToInt(string s) {
+    long long res = 0;
+    for (char c : s) {
+        res = (res << 1) | (c - '0');
+    }
+    return res;
+}
+string intToBinary(long long n) {
+    if (n == 0) return "0";
+    string res = "";
+    while (n > 0) {
+        res += (n & 1 ? '1' : '0');
+        n >>= 1;
+    }
+    reverse(res.begin(), res.end());
+    return res;
+}
+string baseTransform(string num, int b1, int b2) {
+    if (num == "0") return "0";
+    // Map chars to values: '0'-'9' -> 0-9, 'A'-'Z' -> 10-35
+    auto val = [](char c) { 
+        return isdigit(c) ? c - '0' : toupper(c) - 'A' + 10; 
+    };
+    auto chr = [](int v) { 
+        return (char)(v < 10 ? v + '0' : v - 10 + 'A'); 
+    };
+    // Convert input string to a vector of digits for easier math
+    vector<int> digits;
+    for (char c : num) digits.push_back(val(c));
+    string res = "";
+    while (!digits.empty()) {
+        long long rem = 0;
+        vector<int> next_digits;
+        // This is essentially BigInt division: digits / b2
+        for (int d : digits) {
+            long long cur = d + rem * b1;
+            if (!next_digits.empty() || cur / b2 > 0) 
+                next_digits.push_back(cur / b2);
+            rem = cur % b2;
+        }
+        res += chr(rem);
+        digits = next_digits;
+    }
+    reverse(res.begin(), res.end());
+    return res.empty() ? "0" : res;
+}\end{lstlisting}
+
+\subsubsection{binaryExponentiation}
+\begin{lstlisting}
+#include <bits/stdc++.h>;
+using namespace std;
+const int mod = 1e9 + 7;
+long long power(long long a, long long b, long long mod)
+{
+    long long result = 1;
+    while (b) {
+        if (b & 1)
+            result = (result * a) % mod;
+        a = (a * a) % mod;
+        b >>= 1;
+    }
+    return result;
+}
+int main()
+{
+    cout << power(2, 42, mod) << "\n";
+    return 0;
+}\end{lstlisting}
+
+\subsubsection{egcd}
+\begin{lstlisting}
+#include <bits/stdc++.h> 
+using namespace std;
+// Function for extended Euclidean Algorithm 
+int gcdExtended(int a, int b, int *x, int *y) 
+{ 
+    // Base Case 
+    if (a == 0) 
+    { 
+        *x = 0; 
+        *y = 1; 
+        return b; 
+    }
+    int x1, y1; // To store results of recursive call 
+    int gcd = gcdExtended(b%a, a, &x1, &y1); 
+    // Update x and y using results of 
+    // recursive call 
+    *x = y1 - (b/a) * x1; 
+    *y = x1; 
+    return gcd; 
+} 
+// Driver Code
+int main() 
+{ 
+    int x, y, a = 35, b = 15; 
+    // ax+by=gcd(a,b)
+    int g = gcdExtended(a, b, &x, &y); 
+    cout << "GCD(" << a << ", " << b 
+         << ") = " << g << endl;
+    return 0; 
+} \end{lstlisting}
+
+\subsubsection{modularInverse}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+long long modInverse(long long A, long long m)
+{
+    long long m0 = m;
+    long long y = 0, x = 1;
+    if (m == 1)
+        return 0;
+    while (A > 1) {
+        long long q = A / m;
+        long long t = m;     
+        m = A % m, A = t;
+        t = y;
+        y = x - q * y;
+        x = t;
+    }
+    if (x < 0)
+        x += m0;
+    return x;
+}
+long long modDivision(long long a, long long b, long long m){
+    long long g = __gcd(b,m);
+    if(a%g!=0){
+        return -1;
+    }
+    b = b/g;
+    a = a/g;
+    m = m/g;
+    long long inv = modInverse(b, m);
+    return ( (a % m) * (inv % m) ) % m;
+}\end{lstlisting}
+
+\subsubsection{phi}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+int phi(int n){
+	int ans=n;
+	for(int p=2;p*p<=n;p++)if(n%p==0){
+		while(n%p==0)n/=p;
+		ans-=ans/p;
+	}
+	if(n!=1)ans-=ans/n;
+	return ans;
+}
+void phi_1_to_n(int n) {
+    vector<int> phi(n + 1);
+    for (int i = 0; i <= n; i++)
+        phi[i] = i;
+    for (int i = 2; i <= n; i++) {
+        if (phi[i] == i) {
+            for (int j = i; j <= n; j += i)
+                phi[j] -= phi[j] / i;
+        }
+    }
+}\end{lstlisting}
+
+\subsection{RangeQuery}
+
+\subsubsection{BIT}
+\begin{lstlisting}
+template <class T>
+struct BIT { //1-indexed
+  int n; vector<T> t;
+  BIT() {}
+  BIT(int _n) {
+    n = _n; t.assign(n + 1, 0);
+  }
+  T query(int i) { 
+    T ans = 0;
+    for (; i >= 1; i -= (i & -i)) ans += t[i];
+    return ans;
+  }
+  void upd(int i, T val) { //add T at i 
+    if (i <= 0) return;
+    for (; i <= n; i += (i & -i)) t[i] += val;
+  }
+  void upd(int l, int r, T val) { // add T at all elements in [l,r]
+    upd(l, val);
+    upd(r + 1, -val);
+  }
+  T query(int l, int r) { 
+    return query(r) - query(l - 1);
+  }
+};
+//initialize BIT<datatype>name(size);\end{lstlisting}
+
+\subsubsection{Mo's\_algo}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 1e6 + 9, B = 440;
+
+struct query {
+  int l, r, id;
+  bool operator < (const query &x) const {
+    if(l / B == x.l / B) return ((l / B) & 1) ? r > x.r : r < x.r;
+    return l / B < x.l / B;
+  }
+} Q[N];
+int cnt[N], a[N];
+long long sum;
+inline void add_left(int i) {
+  int x = a[i];
+  sum += 1LL * (cnt[x] + cnt[x] + 1) * x;
+  ++cnt[x];
+}
+inline void add_right(int i) {
+  int x = a[i];
+  sum += 1LL * (cnt[x] + cnt[x] + 1) * x;
+  ++cnt[x];
+}
+inline void rem_left(int i) {
+  int x = a[i];
+  sum -= 1LL * (cnt[x] + cnt[x] - 1) * x;
+  --cnt[x];
+}
+inline void rem_right(int i) {
+  int x = a[i];
+  sum -= 1LL * (cnt[x] + cnt[x] - 1) * x;
+  --cnt[x];
+}
+long long ans[N];
+int32_t main() {
+  int n, q;
+  cin >> n >> q;
+  for(int i = 1; i <= n; i++) cin >> a[i];
+  for(int i = 1; i <= q; i++) {
+    cin >> Q[i].l >> Q[i].r;
+    Q[i].id = i;
+  }
+  sort(Q + 1, Q + q + 1);
+  int l = 1, r = 0;
+  for(int i = 1; i <= q; i++) {
+    int L = Q[i].l, R = Q[i].r;
+    if(R < l) {
+      while (l > L) add_left(--l);
+      while (l < L) rem_left(l++);
+      while (r < R) add_right(++r);
+      while (r > R) rem_right(r--);
+    } else {
+      while (r < R) add_right(++r);
+      while (r > R) rem_right(r--);
+      while (l > L) add_left(--l);
+      while (l < L) rem_left(l++);
+    }
+    ans[Q[i].id] = sum;
+  }
+  for(int i = 1; i <= q; i++) cout << ans[i] << '\n';
+  return 0;
+}\end{lstlisting}
+
+\subsubsection{PersistentST}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+const int N = 1e5 + 9;
+struct PST {
+#define lc t[cur].l
+#define rc t[cur].r
+  struct node {
+    int l = 0, r = 0, val = 0;
+  } t[20 * N];
+  int T = 0;
+  int build(int b, int e) {
+    int cur = ++T;
+    if(b == e) return cur;
+    int mid = b + e >> 1;
+    lc = build(b, mid);
+    rc = build(mid + 1, e);
+    t[cur].val = t[lc].val + t[rc].val;
+    return cur;
+  }
+  int upd(int pre, int b, int e, int i, int v) {
+    int cur = ++T;
+    t[cur] = t[pre];
+    if(b == e) {
+      t[cur].val += v;
+      return cur;
+    }
+    int mid = b + e >> 1;
+    if(i <= mid) {
+      rc = t[pre].r;
+      lc = upd(t[pre].l, b, mid, i, v);
+    } else {
+      lc = t[pre].l;
+      rc = upd(t[pre].r, mid + 1, e, i, v);
+    }
+    t[cur].val = t[lc].val + t[rc].val;
+    return cur;
+  }
+  int query(int pre, int cur, int b, int e, int k) {
+    if(b == e) return b;
+    int cnt = t[lc].val - t[t[pre].l].val;
+    int mid = b + e >> 1;
+    if(cnt >= k) return query(t[pre].l, lc, b, mid, k);
+    else return query(t[pre].r, rc, mid + 1, e, k - cnt);
+  }
+} t;
+
+//the code returns k-th number in a range l to r if the range were sorted
+int V[N], root[N], a[N];
+int32_t main() {
+  map<int, int>mp;
+  int n, q;
+  cin >> n >> q;
+  for(int i = 1; i <= n; i++) cin >> a[i], mp[a[i]];
+  int c = 0;
+  for(auto x : mp) mp[x.first] = ++c, V[c] = x.first;
+  root[0] = t.build(1, n);
+  for(int i = 1; i <= n; i++) {
+    root[i] = t.upd(root[i - 1], 1, n, mp[a[i]], 1);
+  }
+  while(q--) {
+    int l, r, k;
+    cin >> l >> r >> k;
+    cout << V[t.query(root[l - 1], root[r], 1, n, k)] << '\n';
+  }
+  return 0;
+}\end{lstlisting}
+
+\subsubsection{difference\_array}
+\begin{lstlisting}
+// C++ code to demonstrate Difference Array 
+#include <bits/stdc++.h> 
+using namespace std; 
+// Creates a diff array D[] for A[] and returns it after filling initial values. 
+vector<int> initializeDiffArray(vector<int>& A) 
+{ 
+	int n = A.size(); 
+	// We use one extra space because 
+	// update(l, r, x) updates D[r+1] 
+	vector<int> D(n + 1); 
+
+	D[0] = A[0], D[n] = 0; 
+	for (int i = 1; i < n; i++) 
+		D[i] = A[i] - A[i - 1]; 
+	return D; 
+} 
+// Does range update 
+// Updates [l,r] (closed interval) 0 based indexing
+void update(vector<int>& D, int l, int r, int x) 
+{ 
+	D[l] += x; 
+	D[r + 1] -= x; 
+} 
+// Prints updated Array 
+// Updates vector A
+int printArray(vector<int>& A, vector<int>& D) 
+{ 
+	for (int i = 0; i < A.size(); i++) { 
+		if (i == 0) 
+			A[i] = D[i]; 
+		// Note that A[0] or D[0] decides 
+		// values of rest of the elements. 
+		else
+			A[i] = D[i] + A[i - 1]; 
+		cout << A[i] << " "; 
+	} 
+	cout << endl; 
+} 
+// Driver Code 
+int main() 
+{ 
+	// Array to be updated 
+	vector<int> A{ 10, 5, 20, 40 }; 
+	// Create and fill difference Array 
+	vector<int> D = initializeDiffArray(A); 
+	// After below update(l, r, x), the 
+	// elements should become 20, 15, 20, 40 
+	update(D, 0, 1, 10); 
+	// After below updates, the 
+	// array should become 20, 35, 70, 60 
+	update(D, 1, 3, 20); 
+	update(D, 2, 2, 30); 
+	printArray(A, D); 
+	return 0; 
+} \end{lstlisting}
+
+\subsubsection{lazyST}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+template <typename T> class LazySegmentTree {
+private:
+    vector<T> tree, lazy;
+    vector<T> arr;
+    // Size of the input array
+    int n;
+    int left(int node) { return 2 * node + 1; }
+    int right(int node) { return 2 * node + 2; }
+    int mid(int l, int r) { return l + (r - l) / 2; }
+    void build(int node, int start, int end) {
+        if (start == end) {
+            tree[node] = arr[start];
+            return;
+        }
+        int m = mid(start, end);
+        build(left(node), start, m);
+        build(right(node), m + 1, end);
+        tree[node] = min(tree[left(node)], tree[right(node)]);
+    }
+    void propagate(int node, int start, int end) {
+        if (lazy[node] != 0) {
+            tree[node] += lazy[node];
+            if (start != end) { // Not a leaf node
+                lazy[left(node)] += lazy[node];
+                lazy[right(node)] += lazy[node];
+            }
+            lazy[node] = 0;
+        }
+    }
+    void updateRange(int node, int start, int end, int l, int r, T val) {
+        propagate(node, start, end);
+        if (r < start || end < l)
+            return; // Out of range
+        if (l <= start && end <= r) {
+            lazy[node] += val;
+            propagate(node, start, end);
+            return;
+        }
+        int m = mid(start, end);
+        updateRange(left(node), start, m, l, r, val);
+        updateRange(right(node), m + 1, end, l, r, val);
+        tree[node] = min(tree[left(node)], tree[right(node)]);
+    }
+    // Function to query the minimum value in a given range
+    T queryRange(int node, int start, int end, int l, int r) {
+        propagate(node, start, end);
+        if (r < start || end < l)
+            return INT_MAX;
+        if (l <= start && end <= r)
+            return tree[node];
+        int m = mid(start, end);
+        T left_min = queryRange(left(node), start, m, l, r);
+        T right_min = queryRange(right(node), m + 1, end, l, r);
+        return min(left_min, right_min);
+    }
+public:
+    LazySegmentTree(const vector<T>& a)
+        : arr(a), n(a.size()) {
+        tree.resize(4 * n);
+        lazy.resize(4 * n, 0);
+        build(0, 0, n - 1);
+    }
+    void updateRange(int l, int r, T val) {
+        updateRange(0, 0, n - 1, l, r, val);
+    }
+    T queryRange(int l, int r) {
+        return queryRange(0, 0, n - 1, l, r);
+    }
+};
+int main() {
+    vector<int> arr = {1, 3, 2, 7, 9, 11};
+    LazySegmentTree<int> lst(arr);
+    cout << "Lazy Segment Tree for Range Updates:" << endl;
+    cout << "Original Array: ";
+    for (int num : arr)
+        cout << num << " ";
+    cout << endl;
+    cout << "Minimum in range [1, 4]: " << lst.queryRange(1, 4) << endl;
+    lst.updateRange(1, 3, 3);
+    cout << "After adding 3 to range [1, 3]:" << endl;
+    cout << "Minimum in range [1, 4]: " << lst.queryRange(1, 4) << endl;
+    cout << "Minimum in range [0, 5]: " << lst.queryRange(0, 5) << endl;
+    return 0;
+}\end{lstlisting}
+
+\subsubsection{segmentTree}
+\begin{lstlisting}
+// C++ Program to Implement Segment Tree for Minimum Range
+// Queries
+#include <climits>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+// Template class for Segment Tree
+template <typename T> class SegmentTree {
+private:
+    // Segment tree to store the minimums
+    vector<T> tree;
+    // Input array
+    vector<T> arr;
+    // Size of the input array
+    int n;
+
+    // Helper function to get the left child of a node
+    int left(int node) { return 2 * node + 1; }
+
+    // Helper function to get the right child of a node
+    int right(int node) { return 2 * node + 2; }
+
+    // Helper function to calculate the middle index
+    int mid(int l, int r) { return l + (r - l) / 2; }
+
+    // Function to build the segment tree
+    void build(int node, int start, int end)
+    {
+        // If the current node represents a single element,
+        // store it in the tree
+        if (start == end) {
+            tree[node] = arr[start];
+            return;
+        }
+        // Calculate the middle index
+        int m = mid(start, end);
+        // Recursively build the left and right children
+        build(left(node), start, m);
+        build(right(node), m + 1, end);
+        // Internal node will store the minimum of the two
+        // children
+        tree[node]
+            = min(tree[left(node)], tree[right(node)]);
+    }
+
+    // Function to update the value at a specific index in
+    // the segment tree
+    void update(int node, int start, int end, int idx,
+                T val)
+    {
+        // If the current node represents a single element,
+        // update it
+        if (start == end) {
+            arr[idx] = val;
+            tree[node] = val;
+            return;
+        }
+        // Calculate the middle index
+        int m = mid(start, end);
+        // Recursively update the left or right child
+        if (idx <= m)
+            update(left(node), start, m, idx, val);
+        else
+            update(right(node), m + 1, end, idx, val);
+        // Internal node will store the minimum of the two
+        // children
+        tree[node]
+            = min(tree[left(node)], tree[right(node)]);
+    }
+
+    // Function to query the minimum value in a given range
+    T query(int node, int start, int end, int l, int r)
+    {
+        // If the current node's range is completely outside
+        // the query range
+        if (r < start || end < l)
+            return INT_MAX;
+        // If the current node's range is completely inside
+        // the query range
+        if (l <= start && end <= r)
+            return tree[node];
+        // Calculate the middle index
+        int m = mid(start, end);
+        // Recursively query the left and right children and
+        // combine the results
+        T left_min = query(left(node), start, m, l, r);
+        T right_min = query(right(node), m + 1, end, l, r);
+        return min(left_min, right_min);
+    }
+
+public:
+    // Constructor to initialize the segment tree with the
+    // input array
+    SegmentTree(const vector<T>& a)
+        : arr(a)
+        , n(a.size())
+    {
+        // Resize the tree to accommodate the segment tree
+        // nodes
+        tree.resize(4 * n);
+        // Build the segment tree
+        build(0, 0, n - 1);
+    }
+
+    // Public function to update the value at a specific
+    // index
+    // 0 based indexing
+    void update(int idx, T val)
+    {
+        update(0, 0, n - 1, idx, val);
+    }
+
+    // Public function to query the minimum value in a given
+    // range
+    // closed interval, 0 based indexing
+    T query(int l, int r)
+    {
+        return query(0, 0, n - 1, l, r);
+    }
+};
+
+int main()
+{
+    // Input array
+    vector<int> arr = { 1, 3, 2, 7, 9, 11 };
+
+    // Create the Segment Tree object
+    SegmentTree<int> st(arr);
+
+    // Display initial information
+    cout << "Segment Tree for Minimum Range Queries:"
+         << endl;
+    cout << "Original Array: ";
+    for (int num : arr)
+        cout << num << " ";
+    cout << endl;
+
+    // Perform some range queries
+    cout << "Minimum in range [1, 4]: " << st.query(1, 4)
+         << endl;
+    cout << "Minimum in range [0, 5]: " << st.query(0, 5)
+         << endl;
+
+    // Update an element in the array and perform queries
+    // again
+    st.update(2, 1);
+    cout << "After updating index 2 to 1:" << endl;
+    cout << "Minimum in range [1, 4]: " << st.query(1, 4)
+         << endl;
+    cout << "Minimum in range [0, 5]: " << st.query(0, 5)
+         << endl;
+
+    return 0;
+}\end{lstlisting}
+
+\subsection{String}
+
+\subsubsection{z\_algorithm}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+// An element Z[i] of Z array stores length of the longest substring
+// starting from str[i] which is also a prefix of str[0..n-1].
+// The first entry of Z array is meaning less as complete string is always prefix of itself.
+// Here Z[0]=0.
+vector<int> z_function(string s) {
+  int n = (int) s.length();
+  vector<int> z(n);
+  for (int i = 1, l = 0, r = 0; i < n; ++i) {
+    if (i <= r)
+      z[i] = min (r - i + 1, z[i - l]);
+    while (i + z[i] < n && s[z[i]] == s[i + z[i]])
+      ++z[i];
+    if (i + z[i] - 1 > r)
+      l = i, r = i + z[i] - 1;
+  }
+  return z;
+}
+int32_t main() {
+  string s;
+  cin >> s;
+  vector<int>  ans = z_function(s);
+  for(auto x : ans) cout << x << ' ';
+  return 0;
+}\end{lstlisting}
+
+\subsection{algorithms}
+
+\subsubsection{Hungarian}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 509;
+
+/* Complexity: O(n^3) but optimized
+It finds minimum cost maximum matching.
+For finding maximum cost maximum matching
+add -cost and return -matching()
+1-indexed */
+struct Hungarian {
+  long long c[N][N], fx[N], fy[N], d[N];
+  int l[N], r[N], arg[N], trace[N];
+  queue<int> q;
+  int start, finish, n;
+  const long long inf = 1e18;
+  Hungarian() {}
+  Hungarian(int n1, int n2): n(max(n1, n2)) {
+    for (int i = 1; i <= n; ++i) {
+      fy[i] = l[i] = r[i] = 0;
+      for (int j = 1; j <= n; ++j) c[i][j] = inf; // make it 0 for maximum cost matching (not necessarily with max count of matching)
+    }
+  }
+  void add_edge(int u, int v, long long cost) {
+    c[u][v] = min(c[u][v], cost);
+  }
+  inline long long getC(int u, int v) {
+    return c[u][v] - fx[u] - fy[v];
+  }
+  void initBFS() {
+    while (!q.empty()) q.pop();
+    q.push(start);
+    for (int i = 0; i <= n; ++i) trace[i] = 0;
+    for (int v = 1; v <= n; ++v) {
+      d[v] = getC(start, v);
+      arg[v] = start;
+    }
+    finish = 0;
+  }
+  void findAugPath() {
+    while (!q.empty()) {
+      int u = q.front();
+      q.pop();
+      for (int v = 1; v <= n; ++v) if (!trace[v]) {
+          long long w = getC(u, v);
+          if (!w) {
+            trace[v] = u;
+            if (!r[v]) {
+              finish = v;
+              return;
+            }
+            q.push(r[v]);
+          }
+          if (d[v] > w) {
+            d[v] = w;
+            arg[v] = u;
+          }
+        }
+    }
+  }
+  void subX_addY() {
+    long long delta = inf;
+    for (int v = 1; v <= n; ++v) if (trace[v] == 0 && d[v] < delta) {
+        delta = d[v];
+      }
+    // Rotate
+    fx[start] += delta;
+    for (int v = 1; v <= n; ++v) if(trace[v]) {
+        int u = r[v];
+        fy[v] -= delta;
+        fx[u] += delta;
+      } else d[v] -= delta;
+    for (int v = 1; v <= n; ++v) if (!trace[v] && !d[v]) {
+        trace[v] = arg[v];
+        if (!r[v]) {
+          finish = v;
+          return;
+        }
+        q.push(r[v]);
+      }
+  }
+  void Enlarge() {
+    do {
+      int u = trace[finish];
+      int nxt = l[u];
+      l[u] = finish;
+      r[finish] = u;
+      finish = nxt;
+    } while (finish);
+  }
+  long long maximum_matching() {
+    for (int u = 1; u <= n; ++u) {
+      fx[u] = c[u][1];
+      for (int v = 1; v <= n; ++v) {
+        fx[u] = min(fx[u], c[u][v]);
+      }
+    }
+    for (int v = 1; v <= n; ++v) {
+      fy[v] = c[1][v] - fx[1];
+      for (int u = 1; u <= n; ++u) {
+        fy[v] = min(fy[v], c[u][v] - fx[u]);
+      }
+    }
+    for (int u = 1; u <= n; ++u) {
+      start = u;
+      initBFS();
+      while (!finish) {
+        findAugPath();
+        if (!finish) subX_addY();
+      }
+      Enlarge();
+    }
+    long long ans = 0;
+    for (int i = 1; i <= n; ++i) {
+      if (c[i][l[i]] != inf) ans += c[i][l[i]];
+      else l[i] = 0;
+    }
+    return ans;
+  }
+};
+int32_t main() {
+  ios_base::sync_with_stdio(0);
+  cin.tie(0);
+  int n1, n2, m;
+  cin >> n1 >> n2 >> m;
+  Hungarian M(n1, n2);
+  for (int i = 1; i <= m; i++) {
+    int u, v, w;
+    cin >> u >> v >> w;
+    M.add_edge(u, v, -w);
+  }
+  cout << -M.maximum_matching() << '\n';
+  for (int i = 1; i <= n1; i++) cout << M.l[i] << ' ';
+  return 0;
+}\end{lstlisting}
+
+\subsubsection{maxflow}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+vvi dayroutes;
+int bfs(int n, int s, int t, vpi& par, vector<vpi>& adj, vector<vvi>& capacity){
+    queue<pair<int,int>>q;
+    q.push({s, INF});
+    vi visited(n);
+    while(!q.empty()){
+        auto x = q.front();
+        q.pop();
+        int nd = x.ff;
+        if(visited[nd])continue;
+        visited[nd] = 1;
+        int flow = x.ss;
+
+        if(nd==t){
+            return flow;
+        }
+        for(auto ell:adj[nd]){
+            int el = ell.ff;
+            int pth = ell.ss;
+            if(!visited[el]){
+                if(par[el].ff==-1 && capacity[nd][el][pth]>0){
+                    debug(el)
+                    int flow2 = min(capacity[nd][el][pth], flow);
+                    par[el] = {nd,pth};
+                    q.push({el, flow2});
+                }
+            }
+        }
+    }
+    return 0;
+}
+int maxflow(int n, int m, vector<vvi>& capacity, vector<vpi> adj, int s, int t){
+    vpi par(n,{-1,0});
+    int maxflow = 0;
+    int flow;
+    while(flow = bfs(n, s,t,par, adj, capacity)){
+        int cur = t;
+        while(cur!=s){
+            
+            int pr = par[cur].ff;
+            int pth = par[cur].ss;
+            capacity[pr][cur][pth] -= flow;
+            capacity[cur][pr][1-pth] += flow;
+            
+            cur = par[cur].ff;
+        }
+        maxflow += flow; 
+        par.assign(n, {-1,0});
+    }
+    return maxflow;
+}
+void routr(int n, int m, int s, int t, vector<vvi>& capacity, vector<vpi>& adj){
+    while(true){
+        vi path;
+        queue<pi>q;
+        q.push({s,-1});
+        vi visited(n);
+        vi par(n);
+        int f =0;
+        while(!q.empty()){
+            auto x = q.front();
+            q.pop();
+            int nd = x.ff;
+            int pr = x.ss;
+            if(visited[nd])continue;
+            visited[nd] = 1;
+            if(nd!=s){
+                par[nd] = pr;
+            }
+            if(nd==t){
+                f = 1;
+                break;
+            }
+            for(auto el:adj[nd]){
+                if(capacity[el.ff][nd][1]>0){
+                    q.push(make_pair(el.ff,nd));
+                }
+            }
+        }   
+        if(!f)break;
+        int cur = t;
+        while(cur!=s){
+            path.push_back(cur);
+            capacity[cur][par[cur]][1]--;
+            cur = par[cur];
+        }
+        path.push_back(cur);
+        reverse(All(path));
+        dayroutes.push_back(path);
+    }
+}
+
+void solve(int testcases){
+    int n,m;
+    cin>>n>>m;
+    vector<vpi>adj(n+1);
+    vector<vvi> capacity(n+1, vvi(n+1, vi(2)));
+    rep(i,0,m){
+        int x,y;
+        cin>>x>>y;
+        x--;y--;
+        adj[x].push_back({y,0});
+        adj[y].push_back({x,1});
+        capacity[x][y][0] = 1;
+        capacity[y][x][0] = 1;
+    }
+    int s = 0;
+    int t = n-1;
+    int mxflow = maxflow(n, m, capacity, adj, s, t);
+    routr(n, m, s, t, capacity, adj);
+    cout<<dayroutes.size()<<endl;
+    for(auto& el:dayroutes){
+        cout<<el.size()<<endl;
+        for(auto ell:el){
+            cout<<ell+1<<" ";
+        }
+        cout<<endl;  
+    }
+}
+\end{lstlisting}
+
+\subsection{cp-snippet}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+// #include <ext/pb_ds/assoc_container.hpp>
+// #include <ext/pb_ds/tree_policy.hpp> 
+using namespace std;
+// #define ordered_set tree<int, null_type,less<int>, rb_tree_tag,tree_order_statistics_node_update>
+// using namespace __gnu_pbds;
+typedef long long ll;
+#define int long long
+
+#define vi vector<int>
+#define vvi vector<vi>
+#define vll vector<ll>
+#define vvll vector<vll>
+#define pi pair<int,int>
+#define pll pair<ll,ll>
+#define ff first
+#define ss second
+#define vpi vector<pair<int,int>>
+#define rep(ii,st, n) for(int ii=st; ii<n; ii++)
+#define gp " "
+
+//bit_manupulation
+#define checkbit(x,n) (x&(1LL<<n))
+#define setbit(x,n) (x=(x|(1LL<<n)))
+#define resetbit(x,n) (x=(x&(~(1LL<<n))))
+#define pow2(i) (1LL<<i)
+#define bitcnt(x) ((sizeof(x) <= sizeof(int)) ? (32 - __builtin_clz(x)) : (64 - __builtin_clzll(x)))
+
+#define DEBG
+#define debug(n)
+#define debugc(a)
+#define debugcc(a)
+#ifdef DEBG
+#define debug(n) cout<<__LINE__<<gp<<#n<<gp<<n<<endl;
+#define debugc(a) cout<<__LINE__<<gp<<#a<<gp<<'['<<gp;for(auto el:a){cout<<el<<gp;}cout<<']'<<endl;
+#define debugcc(a) cout<<__LINE__<<gp<<#a<<gp<<'['<<gp;for(auto el:a){cout<<'{'<<gp<<el.ff<<','<<el.ss<<gp<<'}'<<gp;}cout<<']'<<endl;
+#endif
+
+#define fastcin() ios_base::sync_with_stdio(false); cin.tie(NULL);
+#define endl '\n'
+#define All(a) a.begin(),a.end()
+
+template<typename T> void get_vector(T&a){for(auto&e:a)cin>>e;}
+template<typename T> void put_vector(T a){for(auto e:a)cout<<e<<" ";cout<<endl;}
+const ll INF = 2e18;
+const ll inf = INT_MAX;
+const ll M = 1e9 + 7;
+const ll N = 2e5 + 7;
+const ll modinvof2 = 500000004;
+void solve(int testcases){
+}
+int32_t main(){
+    fastcin();
+    int t=1;
+    cin>>t;
+    rep(i,1,t+1){
+       solve(i);
+    }
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{stressTesting}
+
+\subsubsection{gen}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+int ran(int lo, int hi){
+    return lo + rand()%(hi-lo+1);
+}
+void solve(int testcases){
+    cout<<1<<endl;
+    int n;
+    n = 1000000;
+}
+int32_t main(){
+    srand(time(0));
+    solve(1);
+    return 0;
+}
+\end{lstlisting}
+
+\subsubsection{stress}
+\begin{lstlisting}
+#!/bin/bash
+
+loop=${1:-1000}
+comp=${2:-1}
+
+if [ "$comp" -eq 1 ]; then
+  echo "Compiling..."
+  g++ gen.cpp -o gen
+  g++ solution.cpp -o solution 
+  g++ brute.cpp -o brute 
+fi
+
+for ((i=1; i<=loop; i++)); do
+  echo "Test $i"
+  ./gen > in.txt
+  ./solution < in.txt > out1.txt
+  ./brute < in.txt > out2.txt
+
+  if ! diff -w out1.txt out2.txt > /dev/null; then
+    echo "Mismatch found!"
+    echo "=== Input ==="
+    cat in.txt
+    echo
+    echo "=== Output ==="
+    cat out1.txt
+    echo
+    echo "=== Expected ==="
+    cat out2.txt
+    exit 1
+  fi
+done
+
+echo "All tests passed!"
+rm -f in.txt out1.txt out2.txt
+
+
+\end{lstlisting}
+
+\section{cp-template\_fahim}
+
+\subsection{geo\_temp}
+\begin{lstlisting}
+#include <iostream>
+#include <vector>
+#include <cmath>
+#include <iomanip>
+
+using namespace std;
+
+using ld = long double;
+const ld EPS = 1e-9;
+const ld PI = acos(-1.0);
+
+struct Point {
+    ld x, y;
+    Point operator+(const Point& other) const { return {x + other.x, y + other.y}; }
+    Point operator-(const Point& other) const { return {x - other.x, y - other.y}; }
+    Point operator*(ld scalar) const { return {x * scalar, y * scalar}; }
+    Point operator/(ld scalar) const { return {x / scalar, y / scalar}; }
+};
+
+struct Line {
+    ld a, b, c; // ax + by + c = 0
+};
+
+// Get equation of line from two points
+Line lineFromPoints(Point p1, Point p2) {
+    ld a = p1.y - p2.y;
+    ld b = p2.x - p1.x;
+    ld c = -a * p1.x - b * p1.y;
+    return {a, b, c};
+}
+
+// Returns {true, point} if they intersect, {false, {0,0}} if parallel
+pair<bool, Point> intersect(Line l1, Line l2) {
+    ld det = l1.a * l2.b - l2.a * l1.b;
+    if (abs(det) < EPS) return {false, {0, 0}}; // Parallel
+    ld x = (l1.b * l2.c - l2.b * l1.c) / det;
+    ld y = (l1.c * l2.a - l2.c * l1.a) / det;
+    return {true, {x, y}};
+}
+
+ld triangleArea(Point a, Point b, Point c) {
+    return abs(a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)) / 2.0;
+}
+
+// Perpendicular line to another line going through a given point
+Line perpendicularLine(Line l, Point p) {
+    // Original: ax + by + c = 0 -> Perpendicular: -bx + ay + d = 0
+    ld newA = -l.b;
+    ld newB = l.a;
+    ld newC = -newA * p.x - newB * p.y;
+    return {newA, newB, newC};
+}
+
+// Reflection of a point over a line
+Point reflectPoint(Point p, Line l) {
+    ld dist = (l.a * p.x + l.b * p.y + l.c) / (l.a * l.a + l.b * l.b);
+    return {p.x - 2 * l.a * dist, p.y - 2 * l.b * dist};
+}
+
+ld dist(Point p1, Point p2) {
+    // hypot(dx, dy) is equivalent to sqrt(dx*dx + dy*dy) but safer against overflow
+    return hypot(p1.x - p2.x, p1.y - p2.y);
+}
+
+ld dist(Point p1, Point p2) {
+    return hypot(p1.x - p2.x, p1.y - p2.y);
+}
+
+vector<Line> angleBisectors(Line l1, Line l2) {
+    ld d1 = hypot(l1.a, l1.b);
+    ld d2 = hypot(l2.a, l2.b);
+    
+    // Equations: (a1/d1 ± a2/d2)x + (b1/d1 ± b2/d2)y + (c1/d1 ± c2/d2) = 0
+    Line b1 = {l1.a/d1 + l2.a/d2, l1.b/d1 + l2.b/d2, l1.c/d1 + l2.c/d2};
+    Line b2 = {l1.a/d1 - l2.a/d2, l1.b/d1 - l2.b/d2, l1.c/d1 - l2.c/d2};
+    
+    return {b1, b2};
+}
+
+Point getIncenter(Point A, Point B, Point C) {
+    ld a = dist(B, C);
+    ld b = dist(A, C);
+    ld c = dist(A, B);
+    return (A * a + B * b + C * c) / (a + b + c);
+}
+
+Point getCircumcenter(Point A, Point B, Point C) {
+    ld D = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+    // Check if D is nearly 0 for collinear points
+    ld ux = ((A.x * A.x + A.y * A.y) * (B.y - C.y) + (B.x * B.x + B.y * B.y) * (C.y - A.y) + (C.x * C.x + C.y * C.y) * (A.y - B.y)) / D;
+    ld uy = ((A.x * A.x + A.y * A.y) * (C.x - B.x) + (B.x * B.x + B.y * B.y) * (A.x - C.x) + (C.x * C.x + C.y * C.y) * (B.x - A.x)) / D;
+    return {ux, uy};
+}
+
+Point getOrthocenter(Point A, Point B, Point C) {
+    Point G = (A + B + C) / 3.0; // Centroid
+    Point O = getCircumcenter(A, B, C);
+    return (G * 3.0) - (O * 2.0);
+}
+
+struct Point3D {
+    ld x, y, z;
+    
+    Point3D operator+(const Point3D& other) const { return {x + other.x, y + other.y, z + other.z}; }
+    Point3D operator-(const Point3D& other) const { return {x - other.x, y - other.y, z - other.z}; }
+    Point3D operator*(ld scalar) const { return {x * scalar, y * scalar, z * scalar}; }
+    Point3D operator/(ld scalar) const { return {x / scalar, y / scalar, z / scalar}; }
+
+    // Dot Product: u . v
+    ld dot(const Point3D& other) const {
+        return x * other.x + y * other.y + z * other.z;
+    }
+
+    // Cross Product: u x v (Result is a vector perpendicular to both)
+    Point3D cross(const Point3D& other) const {
+        return {
+            y * other.z - z * other.y,
+            z * other.x - x * other.z,
+            x * other.y - y * other.x
+        };
+    }
+
+    // Magnitude squared
+    ld norm_sq() const {
+        return x*x + y*y + z*z;
+    }
+
+    // Magnitude (Length)
+    ld norm() const {
+        return sqrt(norm_sq());
+    }
+};
+
+struct Line3D {
+    Point3D p; // A point on the line
+    Point3D v; // Direction vector
+};
+
+// Equation of line from two points
+Line3D lineFromPoints(Point3D p1, Point3D p2) {
+    return {p1, p2 - p1};
+}
+
+// Intersection of two lines
+pair<bool, Point3D> intersect(Line3D l1, Line3D l2) {
+    Point3D p1 = l1.p, v1 = l1.v;
+    Point3D p2 = l2.p, v2 = l2.v;
+
+    Point3D p1p2 = p2 - p1;
+    
+    if (abs(p1p2.dot(v1.cross(v2))) > EPS) {
+        return {false, {0,0,0}}; 
+    }
+
+    Point3D crossProd = v1.cross(v2);
+    if (crossProd.norm() < EPS) {
+        return {false, {0,0,0}}; 
+    }
+    ld t1 = p1p2.cross(v2).dot(crossProd) / crossProd.norm_sq();
+    
+    return {true, p1 + v1 * t1};
+}
+
+ld triangleArea(Point3D a, Point3D b, Point3D c) {
+    Point3D ab = b - a;
+    Point3D ac = c - a;
+    return ab.cross(ac).norm() / 2.0;
+}
+
+// Perpendicular line to another line going through a given point
+Line3D perpendicularLine(Line3D l, Point3D p) {
+    Point3D ap = p - l.p;
+    ld t = ap.dot(l.v) / l.v.norm_sq();
+    Point3D projection = l.p + l.v * t;
+
+    return lineFromPoints(p, projection);
+}
+
+Point3D reflectPoint(Point3D p, Line3D l) {
+    Point3D ap = p - l.p;
+    ld t = ap.dot(l.v) / l.v.norm_sq();
+    Point3D projection = l.p + l.v * t;
+    
+    return projection * 2.0 - p;
+}
+
+ld dist(Point3D p1, Point3D p2) {
+    return (p1 - p2).norm();
+}
+
+struct Plane {
+    ld a, b, c, d; // ax + by + cz + d = 0
+};
+
+Plane planeFromPoints(Point3D p1, Point3D p2, Point3D p3) {
+    Point3D u = p2 - p1;
+    Point3D v = p3 - p1;
+
+    Point3D normal = u.cross(v);
+    if (normal.norm() < EPS) {
+        return {0, 0, 0, 0}; 
+    }
+    ld d = -normal.dot(p1);
+
+    return {normal.x, normal.y, normal.z, d};
+}
+
+pair<bool, Line3D> intersectPlanes(Plane p1, Plane p2) {
+    Point3D n1 = {p1.a, p1.b, p1.c};
+    Point3D n2 = {p2.a, p2.b, p2.c};
+    
+    Point3D v = n1.cross(n2);
+    if (v.norm() < EPS) return {false, {}};
+    Point3D p;
+    if (abs(v.z) > EPS) {
+        ld det = p1.a * p2.b - p2.a * p1.b;
+        p.x = (p1.b * p2.d - p2.b * p1.d) / det;
+        p.y = (p1.d * p2.a - p2.d * p1.a) / det;
+        p.z = 0;
+    } else if (abs(v.y) > EPS) {
+        ld det = p1.a * p2.c - p2.a * p1.c;
+        p.x = (p1.c * p2.d - p2.c * p1.d) / det;
+        p.z = (p1.d * p2.a - p2.d * p1.a) / det;
+        p.y = 0;
+    } else {
+        ld det = p1.b * p2.c - p2.b * p1.c;
+        p.y = (p1.c * p2.d - p2.c * p1.d) / det;
+        p.z = (p1.d * p2.b - p2.d * p1.b) / det;
+        p.x = 0;
+    }
+
+    return {true, {p, v}};
+}
+
+pair<bool, Point3D> intersectLinePlane(Line3D l, Plane pl) {
+    Point3D n = {pl.a, pl.b, pl.c};
+    ld dot_prod = n.dot(l.v);
+    if (abs(dot_prod) < EPS) return {false, {0, 0, 0}};
+    ld t = -(n.dot(l.p) + pl.d) / dot_prod;
+    
+    return {true, l.p + l.v * t};
+}
+
+Point3D reflectPointPlane(Point3D p, Plane pl) {
+    Point3D n = {pl.a, pl.b, pl.c};
+    ld dist_factor = (n.dot(p) + pl.d) / n.norm_sq();
+
+    return p - n * (2.0 * dist_factor);
+}
+
+// Shortest distance from Point to Plane (Bonus)
+ld pointPlaneDist(Point3D p, Plane pl) {
+    Point3D n = {pl.a, pl.b, pl.c};
+    return abs(n.dot(p) + pl.d) / n.norm();
+}
+\end{lstlisting}
+
+\subsection{temp}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;using ll = long long;using pii = pair<int, int>;using vi = vector<int>;using vll = vector<ll>;
+const int INF = 1e9;const ll LINF = 1e18;const int MOD = 1e9 + 7;
+#define all(x) (x).begin(), (x).end()
+#define rall(x) (x).rbegin(), (x).rend()
+#define pb push_back
+#define sz(x) (int)(x).size()
+template<typename T>
+const int MAX_VAL = 1e5 + 5;
+struct WaveletTree {
+    int lo, hi;
+    WaveletTree *l = nullptr, *r = nullptr;
+    vector<int> b;
+    WaveletTree(vector<int>::iterator from, vector<int>::iterator to, int x, int y) {
+        lo = x, hi = y;
+        if (lo == hi || from >= to) return;
+        int mid = lo + (hi - lo) / 2;
+        auto f = [mid](int x) { return x <= mid; };
+        b.reserve(to - from + 1);
+        b.push_back(0);
+        for (auto it = from; it != to; it++)
+            b.push_back(b.back() + f(*it));
+        auto pivot = stable_partition(from, to, f);
+        l = new WaveletTree(from, pivot, lo, mid);
+        r = new WaveletTree(pivot, to, mid + 1, hi);
+    }
+    int kth(int l, int r, int k) {
+        if (l > r) return 0;
+        if (lo == hi) return lo;
+        int inLeft = b[r] - b[l - 1];
+        int lb = b[l - 1]; 
+        int rb = b[r];
+        if (k <= inLeft) return this->l->kth(lb + 1, rb, k);
+        return this->r->kth(l - lb, r - rb, k - inLeft);
+    }
+    int lte(int l, int r, int k) {
+        if (l > r || k < lo) return 0;
+        if (hi <= k) return r - l + 1;
+        int lb = b[l - 1], rb = b[r];
+        return this->l->lte(lb + 1, rb, k) + this->r->lte(l - lb, r - rb, k);
+    }
+    ~WaveletTree() {
+        delete l; delete r;
+    }
+};
+template <typename T>
+vector<T> sos_dp(vector<T> A, int num_bits) {
+    int size = 1 << num_bits;
+    for (int i = 0; i < num_bits; ++i) {
+        for (int mask = 0; mask < size; ++mask) {
+            if (mask & (1 << i)) {
+                A[mask] += A[mask ^ (1 << i)];
+            }
+        }
+    }
+    return A;
+}
+struct DSU {
+    vector<int> p, r;
+    DSU(int n = 0) { init(n); }
+
+    void init(int n) {
+        p.resize(n);
+        r.assign(n, 0);
+        iota(all(p), 0);
+    }
+    int find(int x) {
+        if (p[x] == x) return x;
+        return p[x] = find(p[x]);
+    }
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;
+        if (r[a] < r[b]) swap(a, b);
+        p[b] = a;
+        if (r[a] == r[b]) r[a]++;
+        return true;
+    }
+};
+vector<ll> dijkstra(int s, vector<vector<pair<int,ll>>>& g) {
+    vector<ll> dist(sz(g), LINF);
+    priority_queue<pair<ll,int>, vector<pair<ll,int>>, greater<>> pq;
+    dist[s] = 0;
+    pq.push({0, s});
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;
+        for (auto [v, w] : g[u]) {
+            if (dist[v] > d + w) {
+                dist[v] = d + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+    return dist;
+}
+ll binpow(ll a, ll b, ll mod = MOD) {
+    ll res = 1;
+    a %= mod;
+    while (b) {
+        if (b & 1) res = res * a % mod;
+        a = a * a % mod;
+        b >>= 1;
+    }
+    return res;
+}
+ll inv(ll a) {
+    return binpow(a, MOD - 2);
+}
+
+const int N = 2e5;
+ll fact[N], invfact[N];
+
+void init_comb() {
+    fact[0] = 1;
+    for (int i = 1; i < N; i++) fact[i] = fact[i-1] * i % MOD;
+    invfact[N-1] = inv(fact[N-1]);
+    for (int i = N-2; i >= 0; i--)
+        invfact[i] = invfact[i+1] * (i+1) % MOD;
+}
+ll nCr(int n, int r) {
+    if (r < 0 || r > n) return 0;
+    return fact[n] * invfact[r] % MOD * invfact[n-r] % MOD;
+}
+struct StringHash {
+    static const ll mod1 = 1000000007;
+    static const ll mod2 = 1000000009;
+    static const ll base = 911382323; // random large base
+
+    vector<ll> h1, h2, p1, p2;
+
+    StringHash(const string& s) {
+        int n = sz(s);
+        h1.resize(n + 1, 0);
+        h2.resize(n + 1, 0);
+        p1.resize(n + 1, 1);
+        p2.resize(n + 1, 1);
+
+        for (int i = 0; i < n; i++) {
+            h1[i + 1] = (h1[i] * base + s[i]) % mod1;
+            h2[i + 1] = (h2[i] * base + s[i]) % mod2;
+            p1[i + 1] = (p1[i] * base) % mod1;
+            p2[i + 1] = (p2[i] * base) % mod2;
+        }
+    }
+    // 0-based, inclusive
+    pair<ll,ll> get_hash(int l, int r) {
+        ll x1 = (h1[r + 1] - h1[l] * p1[r - l + 1]) % mod1;
+        ll x2 = (h2[r + 1] - h2[l] * p2[r - l + 1]) % mod2;
+        if (x1 < 0) x1 += mod1;
+        if (x2 < 0) x2 += mod2;
+        return {x1, x2};
+    }
+};\end{lstlisting}
+
+\section{cp\_smaf}
+
+\subsection{2D prefix sum}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+const int N = 1e3 + 9;
+long long pref[N][N];
+int a[N][N];
+int main() {
+    int n, m; cin >> n >> m;
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            cin >> a[i][j];
+        }
+    }
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            pref[i][j] = pref[i - 1][j] + pref[i][j - 1] - pref[i - 1][j - 1] + a[i][j];
+        }
+    }
+    int q; cin >> q;
+    while (q--) {
+        int x1, y1, x2, y2; cin >> x1 >> y1 >> x2 >> y2;
+        long long ans = pref[x2][y2] - pref[x1 - 1][y2] - pref[x2][y1 - 1] + pref[x1 - 1][y1 - 1];
+        cout << ans << endl;
+    }
+}
+\end{lstlisting}
+
+\subsection{2D static range update}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+const int N = 1e3 + 9;
+long long d[N][N], a[N][N];
+int main() {
+    int n, m, q; cin >> n >> m >> q;
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            cin >> a[i][j];
+        }
+    }
+    while (q--) {
+        int x1, y1, x2, y2, x; cin >> x1 >> y1 >> x2 >> y2 >> x;
+        d[x1][y1] += x;
+        d[x2 + 1][y1] -= x;
+        d[x1][y2 + 1] -= x;
+        d[x2 + 1][y2 + 1] += x;
+    }
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            d[i][j] += d[i - 1][j] + d[i][j - 1] - d[i - 1][j - 1];
+        }
+    }
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            a[i][j] += d[i][j];
+        }
+    }
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            cout << a[i][j] << " ";
+        }
+        cout << endl;
+    }
+}
+\end{lstlisting}
+
+\subsection{digit-dp}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+#define int long long int
+using namespace std;
+vector<int> digits = {0,1,2,3,4,5,6,7,8,9};\
+int dp[21][4][2];
+int rec(string &s,int slot, int left , bool tight) {
+    if(slot == 0) return 1;
+    if(dp[slot][left][tight]!= -1) return dp[slot][left][tight];
+    int ub = tight ? s[(int) s.size() - slot] - '0' : 9;
+    int ans = 0 ;
+    if(left > 0) {
+        for(int i = 1 ; i <= ub ; i++) {
+            ans+= rec(s, slot - 1, left - 1 , (i == ub) & tight );
+        }
+    }
+    ans+=rec(s, slot - 1, left , (0 == ub) & tight);
+    return dp[slot][left][tight]=ans ;
+}
+int32_t main(){
+    int t ; cin >> t;
+    while(t--){
+        int l , r ; cin >> l >> r;
+        l--;
+        string s1 = to_string(l);
+        string s2 = to_string(r);
+        memset(dp, -1 ,sizeof dp);
+        int ans1 = rec(s1, (int)s1.size(), 3, 1);
+        memset(dp, -1 ,sizeof dp);
+        int ans2 = rec(s2, (int)s2.size(), 3 , 1);
+       // cout << s1 << " " << ans1 << endl << s2 << " " << ans2 << endl;
+        cout << ans2 - ans1 << "\n";
+    }
+}
+
+\end{lstlisting}
+
+\subsection{finding a cycle}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 1e5 + 9;
+vector<int> g[N];
+int col[N], par[N];
+bool cycle;
+void dfs(int u) {
+  col[u] = 1;
+  for (auto v: g[u]) {
+    if (col[v] == 0) {
+      par[v] = u;
+      dfs(v);
+    }
+    else if (col[v] == 1) {
+      cycle = true;
+      // you can track the cycle using par array
+    }
+  }
+  col[u] = 2;
+}
+int32_t main() {
+  ios_base::sync_with_stdio(0);
+  cin.tie(0);
+  int n, m; cin >> n >> m;
+  for (int i = 1; i <= m; i++) {
+    int u, v; cin >> u >> v;
+    g[u].push_back(v);
+  }
+  cycle = false;
+  for (int i = 1; i <= n; i++) {
+    if (col[i] == 0) dfs(i);
+  }
+  cout << (cycle ? "YES\n" : "NO\n") << '\n';
+  return 0;
+}
+\end{lstlisting}
+
+\subsection{game dp}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+#define int long long int
+using namespace std;
+
+const int N = 3e3 + 7;
+int s(int , int);
+
+int a[N];
+int dp[N][N], dp2[N][N];
+
+bool vis[N][N], vis2[N][N];
+
+int f(int l, int r) {
+	if( l > r) return 0;
+
+	if(vis[l][r]) return dp[l][r];
+
+	int left = a[l] + s(l + 1, r);
+	int right = a[r] + s(l , r - 1);
+
+	vis[l][r] = true;
+
+	return dp[l][r] = max( left , right);
+}
+
+int s(int l, int r) {
+	if(l > r) return 0;
+
+	if(vis2[l][r]) return dp2[l][r];
+
+	int left = -a[l] + f(l + 1, r);
+	int right = -a[r] + f(l, r - 1);
+
+	vis2[l][r] = true;
+	return dp2[l][r] = min(left, right);
+}
+
+int32_t main() {
+	ios_base::sync_with_stdio(false);
+	cin.tie(0);
+
+	int n; cin >> n; for(int i = 0 ; i < n; i++) cin >> a[i];
+	cout << f(0, n - 1) <<endl;
+}
+\end{lstlisting}
+
+\subsection{graph\_modeling\_shortest\_path}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+
+using namespace std;
+#define fast() ios_base::sync_with_stdio(false); cin.tie(NULL);
+#define debug(x)
+template<typename T> void read(T&a){for(auto&e:a)cin>>e;}
+template<typename T> void write(T a){for(auto e:a)cout<<e<<" ";cout<<endl;}
+
+// ------------------------------------------------------------//
+#define INF 1000000000
+int N = 2e5 + 7, M;
+const int NN = 7;
+vector< vector<pair<int,int> > >adj(NN);
+
+int dist[NN][2]; // change the sates a - > b , a - > c
+
+struct State{
+	int node ,cur_available_amount, cost;
+	State() {}
+    State(int a, int b, int _c) { node = a; cur_available_amount = b; cost = _c; }
+    bool operator>(const State &s) const { return cost > s.cost; }
+} ;
+
+
+int dijkstra() {
+	for(int i = 0 ; i < N; i++) {
+		for(int j = 0 ; j < 2 ; j++) {// no of cur_available_amount
+			dist[i][j] = INF;
+		}
+	}
+
+	priority_queue< State,vector<State>,greater<State> > pq;
+
+	pq.push(State(0,0,0));// start point
+	dist[0][0] = 0;
+
+	while(!pq.empty()) {
+
+		State s = pq.top(); pq.pop();
+		debug(s.node)
+		debug(s.cur_available_amount);
+		debug(dist[s.node][s.cur_available_amount]);
+		if(dist[s.node][s.cur_available_amount] < s.cost) {
+			continue;
+		}
+
+
+		for(auto next_node : adj[s.node]) {
+			//iterate through all state
+
+			int v = next_node.first;
+			//cout << v << endl;
+			int required_amount = next_node.second;
+
+			if(dist[v][s.cur_available_amount^1] > dist[s.node][s.cur_available_amount] + required_amount) {
+
+				dist[v][s.cur_available_amount^1] = dist[s.node][s.cur_available_amount] + required_amount;
+
+				//change state here
+				pq.push(State(v, s.cur_available_amount ^ 1 , dist[v][s.cur_available_amount^1]));
+			}
+		}
+	}
+	// return the required answer from dist;
+	debug(dist[N - 1][0])
+	return dist[N-1][0];
+}
+
+
+void solve() {
+	cin >> N >> M;
+
+	for(int i = 0 ; i < M ; i++) {
+		int u, v, w; 
+		cin >> u >> v >> w;
+		u--; v--;
+		
+		adj[u].push_back({v,w});
+		adj[v].push_back({u,w});
+	}
+	debug(adj)
+
+	int res = dijkstra();
+
+	cout << (res == 1e9 ? -1 : res);
+}
+
+int32_t main() {
+	//fast()
+#ifndef ONLINE_JUDGE
+	freopen("error.txt","w",stderr);
+#endif
+	int t=1;
+	for(int ca =  1; ca <= t ; ca++) {
+		//cout << "Case #"<<ca<<": ";
+		//debug(ca);
+		//cout << ca << endl;
+		solve();
+		//cout << "\n"; 
+	}
+}
+\end{lstlisting}
+
+\subsection{hld\_more\_flexible}
+\begin{lstlisting}
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <string>
+
+using namespace std;
+using ll = long long;
+
+const int MAXN = 250007; // Maximum number of nodes
+const int LOGN = 20;     // For binary lifting (log2(MAXN))
+const ll INF = -1e18;    // Sentinel for root's "parent edge"
+
+// --- Struct for Segment Tree Node ---
+struct node {
+    int mx;
+    int mi;
+    ll tot;
+    int xr;
+    int len;
+
+    // Default constructor for initialization
+    node(int _mx = -1, int _mi = 100000000, ll _tot = 0, int _xr = 0, int _len = 0)
+        : mx(_mx), mi(_mi), tot(_tot), xr(_xr), len(_len) {}
+};
+
+// --- Identity Node for Merging ---
+// This is the value that doesn't change the result of a merge
+const node IDENTITY = node{-1, 100000000, 0, 0, 0};
+
+// --- Global Merge Function (FIXED) ---
+// This is the "combine" operation
+node merge(const node& a, const node& b) {
+    return node(
+        max(a.mx, b.mx),
+        min(a.mi, b.mi),
+        a.tot + b.tot,
+        a.xr ^ b.xr,
+        a.len + b.len // <-- This was the missing 5th argument
+    );
+}
+
+// --- Segment Tree (Simplified for Point Update, Range Query) ---
+struct SegTree {
+    vector<node> tree;
+    int n;
+
+    SegTree(int _n = 0) : n(_n) {
+        // Initialize with the IDENTITY node, not INF
+        tree.resize(4 * n, IDENTITY);
+    }
+
+    void build(const vector<ll>& a, int v, int tl, int tr) {
+        if (tl == tr) {
+            // Cast to int where needed by the node struct
+            tree[v] = node{(int)a[tl], (int)a[tl], a[tl], (int)a[tl], 1};
+        } else {
+            int tm = (tl + tr) / 2;
+            build(a, 2 * v, tl, tm);
+            build(a, 2 * v + 1, tm + 1, tr);
+            tree[v] = merge(tree[2 * v], tree[2 * v + 1]);
+        }
+    }
+
+    // Point update function
+    void update_point(int v, int tl, int tr, int pos, ll new_val) {
+        if (tl == tr) {
+            // This is the leaf
+            tree[v] = node{(int)new_val, (int)new_val, new_val, (int)new_val, 1};
+        } else {
+            int tm = (tl + tr) / 2;
+            if (pos <= tm)
+                update_point(2 * v, tl, tm, pos, new_val);
+            else
+                update_point(2 * v + 1, tm + 1, tr, pos, new_val);
+            
+            // Re-combine children
+            tree[v] = merge(tree[2 * v], tree[2 * v + 1]);
+        }
+    }
+
+    node query(int v, int tl, int tr, int l, int r) {
+        if (l > r) {
+            // Return the identity node for an invalid range
+            return IDENTITY;
+        }
+        
+        // No push() needed
+
+        if (l == tl && r == tr) {
+            return tree[v];
+        }
+        
+        int tm = (tl + tr) / 2;
+        
+        return merge(query(2 * v, tl, tm, l, min(r, tm)),
+                     query(2 * v + 1, tm + 1, tr, max(l, tm + 1), r));
+    }
+    
+    // --- Public Wrappers ---
+    void build(const vector<ll>& a) { build(a, 1, 1, n); }
+    // Wrapper for point update
+    void update(int pos, ll new_val) { update_point(1, 1, n, pos, new_val); }
+    // Wrapper for range query (returns a node, not ll)
+    node query(int l, int r) { return query(1, 1, n, l, r); }
+};
+
+// --- Heavy-Light Decomposition ---
+vector<pair<int, int>> adj2[MAXN];
+int parent[MAXN], depth[MAXN], heavy[MAXN], head[MAXN], pos[MAXN];
+int subtree_size[MAXN];
+int cur_pos;
+ll initial_val2[MAXN]; // Stores node values
+vector<ll> arr;      
+int up[MAXN][LOGN];  
+
+// --- NEW: Prefix XOR array and processing ---
+int pre[MAXN];
+
+void pre_processsing() {
+    pre[0] = 0;
+    for (int i = 1; i < MAXN; i++) {
+        // Correct prefix XOR calculation
+        pre[i] = pre[i - 1] ^ i;
+    }
+}
+
+// --- Reset function for multiple test cases ---
+void reset_all(int n) {
+    cur_pos = 0;
+    arr.clear();
+    arr.resize(n + 1);
+
+    for (int i = 0; i <= n; ++i) {
+        adj2[i].clear();
+        heavy[i] = -1;
+        // This gets overwritten by cin, but good to reset
+        initial_val2[i] = 0; 
+        for (int j = 0; j < LOGN; ++j) {
+            up[i][j] = 0;
+        }
+    }
+}
+
+// 1. DFS for sizes, depth, parent, AND binary lifting
+void dfs_sz(int u, int p) {
+    subtree_size[u] = 1;
+    parent[u] = p;
+    depth[u] = (u == p) ? 0 : depth[p] + 1;
+    heavy[u] = -1;  
+    
+    up[u][0] = p;
+    for (int i = 1; i < LOGN; ++i) {
+        if (up[u][i - 1] != 0) 
+            up[u][i] = up[up[u][i - 1]][i - 1];
+        else
+            up[u][i] = 0; 
+    }
+
+    int max_c_size = 0;
+    for (auto& edge : adj2[u]) {
+        int v = edge.first;
+        if (v == p) continue;
+        dfs_sz(v, u);
+        subtree_size[u] += subtree_size[v];
+        if (subtree_size[v] > max_c_size) {
+            max_c_size = subtree_size[v];
+            heavy[u] = v;
+        }
+    }
+}
+
+// 2. DFS for HLD chains
+void dfs_hld(int u, int h) {
+    head[u] = h;
+    pos[u] = ++cur_pos;
+    arr[cur_pos] = initial_val2[u]; // Use node's value
+
+    if (heavy[u] != -1) {
+        dfs_hld(heavy[u], h);
+    }
+    
+    for (auto& edge : adj2[u]) {
+        int v = edge.first;
+        if (v != parent[u] && v != heavy[u]) {
+            dfs_hld(v, v);
+        }
+    }
+}
+
+// --- Binary Lifting LCA Functions ---
+int get_kth_ancestor(int u, int k) {
+    for (int i = 0; i < LOGN; ++i) {
+        if (k & (1 << i)) {
+            u = up[u][i];
+        }
+    }
+    return u;
+}
+
+int lca(int u, int v) {
+    if (depth[u] < depth[v]) swap(u, v);
+    
+    u = get_kth_ancestor(u, depth[u] - depth[v]);
+    
+    if (u == v) return u;
+    
+    for (int i = LOGN - 1; i >= 0; --i) {
+        if (up[u][i] != up[v][i]) {
+            u = up[u][i];
+            v = up[v][i];
+        }
+    }
+    return up[u][0];
+}
+
+// --- Path Operations ---
+
+// Helper function to query from node 'u' up to (but not including) 'p'
+node query_chain(SegTree& st, int u, int p) {
+    // Start with the identity
+    node res = IDENTITY; 
+    
+    while (depth[p] < depth[u]) {
+        int top = head[u];
+        if (depth[top] <= depth[p]) {
+            int diff = depth[u] - depth[p];
+            top = get_kth_ancestor(u, diff - 1);
+        }
+        
+        // Query the segment tree for the chain
+        res = merge(res, st.query(pos[top], pos[u]));
+        u = parent[top];
+    }
+    return res;
+}
+
+// New path query function (FIXED)
+bool path_query(SegTree& st, int u, int v) {
+    int lc = lca(u, v);
+    
+    // Query path u -> lca
+    node res_u = query_chain(st, u, lc);
+    // Query path v -> lca
+    node res_v = query_chain(st, v, lc);
+    
+    // Combine path results
+    node itr = merge(res_u, res_v);
+    
+    // --- Manually add the LCA's value ---
+    // (We use initial_val2[] because it's guaranteed to be up-to-date)
+    itr.mx = max(itr.mx, (int)initial_val2[lc]);
+    itr.mi = min(itr.mi, (int)initial_val2[lc]); // <-- Fixed missing semicolon
+    itr.tot += initial_val2[lc];
+    itr.xr ^= (int)initial_val2[lc];
+    itr.len++;
+    // ---
+    
+    ll tot = 1LL * (itr.len) * (itr.len + 1) / 2;
+    int xxxr = pre[itr.len];
+    
+    // --- Check for permutation ---
+    // (Fixed logic: == instead of ^)
+    if (xxxr == itr.xr && tot == itr.tot && itr.mi == 1 && itr.mx == itr.len) {
+        return true;
+    }
+    
+    return false;
+}
+
+
+void solve() {
+    int n, q;
+    cin >> n >> q;
+
+    reset_all(n);
+
+    for (int i = 1; i <= n; ++i) {
+        cin >> initial_val2[i]; // Read node values
+    }
+    
+    for (int i = 0; i < n - 1; ++i) {
+        int u, v;
+        cin >> u >> v;
+        // Edge weight is irrelevant for node-based HLD
+        adj2[u].push_back({v, 0});
+        adj2[v].push_back({u, 0});
+    }
+
+    // Initialize HLD
+    dfs_sz(1, 1); // Pass 1 as its own parent (root)
+    dfs_hld(1, 1);   
+
+    SegTree st(n);
+    st.build(arr); // Build segtree from HLD-flattened array
+
+    for (int i = 0; i < q; i++) {
+        int type; cin >> type;
+        if (type == 1) {
+            int u, v; cin >> u >> v;
+            if (path_query(st, u, v)) {
+                cout << "Yes\n";
+            } else {
+                cout << "No\n";
+            }
+        } else {
+            int u, w; cin >> u >> w;
+            // This is a point update
+            st.update(pos[u], w); 
+            
+            // --- CRITICAL FIX ---
+            // Update the array used for manual LCA checks
+            initial_val2[u] = w;
+        }
+    }
+}
+
+// --- Main Function ---
+int main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+
+    // --- CRITICAL FIX ---
+    // Call the pre-processing function once
+    pre_processsing();
+
+    int t; cin >> t;
+    while (t--) {
+        solve();
+        // The problem this is from (CSES) doesn't need this, 
+        // but it's fine.
+        // if(t > 0) cout << "\n"; 
+    }
+    
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{hld\_with\_path\_update}
+\begin{lstlisting}
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+using ll = long long;
+const int MAXN = 200005; // Maximum number of nodes
+// --- Segment Tree with Lazy Propagation ---
+// This struct supports:
+// 1. add(l, r, val): Add 'val' to all elements in range [l, r]
+// 2. query(l, r): Get the sum of elements in range [l, r]
+struct SegTree {
+    vector<ll> tree, lazy;
+    int n;
+    SegTree(int _n = 0) : n(_n) {
+        tree.resize(4 * n);
+        lazy.resize(4 * n, 0);
+    }
+    void push(int v, int tl, int tr) {
+        if (lazy[v] == 0) return;
+        tree[v] = lazy[v] * (tr - tl + 1);
+        if (tl != tr) {
+            //update this;
+            lazy[2 * v] = lazy[v];
+            lazy[2 * v + 1] = lazy[v];
+        }
+        lazy[v] = 0;
+    }
+    void build(const vector<ll>& a, int v, int tl, int tr) {
+        if (tl == tr) {
+            tree[v] = a[tl];
+        } else {
+            int tm = (tl + tr) / 2;
+            build(a, 2 * v, tl, tm);
+            build(a, 2 * v + 1, tm + 1, tr);
+            tree[v] = tree[2 * v] + tree[2 * v + 1];
+        }
+    }
+    void update(int v, int tl, int tr, int l, int r, ll add) {
+        push(v, tl, tr);
+        if (l > r) return;
+        if (l == tl && r == tr) {
+            lazy[v] = add; //modify this
+            push(v, tl, tr);
+        } else {
+            int tm = (tl + tr) / 2;
+            update(2 * v, tl, tm, l, min(r, tm), add);
+            update(2 * v + 1, tm + 1, tr, max(l, tm + 1), r, add);
+            tree[v] = tree[2 * v] + tree[2 * v + 1];
+        }
+    }
+    ll query(int v, int tl, int tr, int l, int r) {
+        if (l > r) return 0;
+        push(v, tl, tr);
+        if (l == tl && r == tr) {
+            return tree[v];
+        }
+        int tm = (tl + tr) / 2;
+        return query(2 * v, tl, tm, l, min(r, tm)) +
+               query(2 * v + 1, tm + 1, tr, max(l, tm + 1), r);
+    }
+    // Public helper functions
+    void build(const vector<ll>& a) { build(a, 1, 1, n); }
+    void update(int l, int r, ll add) { update(1, 1, n, l, r, add); }
+    ll query(int l, int r) { return query(1, 1, n, l, r); }
+};
+// --- Heavy-Light Decomposition ---
+vector<int> adj[MAXN];
+int parent[MAXN], depth[MAXN], heavy[MAXN], head[MAXN], pos[MAXN];
+int subtree_size[MAXN];
+int cur_pos; // Current position in the flattened array
+ll initial_val[MAXN]; // Initial values of the nodes
+vector<ll> arr;      // Flattened array for segment tree
+// 1. DFS to calculate subtree sizes, depths, and parents
+void dfs_sz(int u, int p) {
+    subtree_size[u] = 1;
+    parent[u] = p;
+    depth[u] = (u == p) ? 0 : depth[p] + 1;
+    heavy[u] = -1; // -1 indicates no heavy child
+    int max_c_size = 0;
+    for (int v : adj[u]) {
+        if (v == p) continue;
+        dfs_sz(v, u);
+        subtree_size[u] += subtree_size[v];
+        if (subtree_size[v] > max_c_size) {
+            max_c_size = subtree_size[v];
+            heavy[u] = v;
+        }
+    }
+}
+// 2. DFS to build the heavy chains and assign positions
+void dfs_hld(int u, int h) {
+    head[u] = h; // 'h' is the head of the current chain
+    pos[u] = ++cur_pos;
+    arr[cur_pos] = initial_val[u]; // Set value in flattened array
+    // Process the heavy child first to keep the chain contiguous
+    if (heavy[u] != -1) {
+        dfs_hld(heavy[u], h);
+    }
+    // Process light children, each starting a new chain
+    for (int v : adj[u]) {
+        if (v != parent[u] && v != heavy[u]) {
+            dfs_hld(v, v); // 'v' becomes the head of its new chain
+        }
+    }
+}
+// --- Path Operations ---
+// Helper function to apply updates on the HLD path
+void process_path_update(SegTree& st, int u, int v, ll val) {
+    while (head[u] != head[v]) {
+        // Ensure 'u' is on the deeper chain
+        if (depth[head[u]] < depth[head[v]]) {
+            swap(u, v);
+        }
+        // Update the segment from the head of u's chain to u
+        st.update(pos[head[u]], pos[u], val);
+        // Move u to the parent of its chain's head
+        u = parent[head[u]];
+    }
+    // Now u and v are on the same chain
+    if (depth[u] > depth[v]) {
+        swap(u, v);
+    }
+    // Update the final segment [pos[u], pos[v]]
+    // (Note: This includes the LCA. If you want to exclude it,
+    //  you might use pos[u]+1 if it's for edge values)
+    st.update(pos[u], pos[v], val);
+}
+// Helper function to apply queries on the HLD path
+ll process_path_query(SegTree& st, int u, int v) {
+    ll res = 0;
+    while (head[u] != head[v]) {
+        if (depth[head[u]] < depth[head[v]]) {
+            swap(u, v);
+        }
+        res += st.query(pos[head[u]], pos[u]);
+        u = parent[head[u]];
+    }
+    if (depth[u] > depth[v]) {
+        swap(u, v);
+    }
+    // Query the final segment [pos[u], pos[v]]
+    res += st.query(pos[u], pos[v]);
+    return res;
+}
+// --- Main Function ---
+int main() {
+    // Example Usage
+    int n, q;
+    cin >> n >> q;
+    // Read initial node values
+    for (int i = 1; i <= n; ++i) {
+        cin >> initial_val[i];
+    }
+    // Read edges
+    for (int i = 0; i < n - 1; ++i) {
+        int u, v;
+        cin >> u >> v;
+        adj[u].push_back(v);
+        adj[v].push_back(u);
+    }
+    // Initialize HLD
+    cur_pos = 0;
+    arr.resize(n + 1); // 1-based indexing for pos
+    dfs_sz(1, 1);    // Root the tree at 1
+    dfs_hld(1, 1);   // Start HLD from root 1, which is its own head
+    // Initialize Segment Tree
+    SegTree st(n);
+    st.build(arr);
+    // Process queries
+    for (int i = 0; i < q; ++i) {
+        int type;
+        cin >> type;
+        if (type == 1) {
+            // Type 1: Update path (u, v) by adding 'val'
+            int u, v;
+            ll val;
+            cin >> u >> val;
+            //range update
+            process_path_update(st, u, u, val);
+        } else {
+            // Type 2: Query path sum (u, v)
+            int u, v;
+            cin >> u ;
+            cout << process_path_query(st, 1, u) << endl;
+        }
+    }
+
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{lis nlogn}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 2e5 + 9, M = 2e5 + 9;
+
+struct ST {
+  int t[4 * M];
+  static const int inf = 1e9;
+  ST() {
+    memset(t, 0, sizeof t);
+  }
+  void upd(int n, int b, int e, int i, int x) {
+    if (b > i || e < i) return;
+    if (b == e && b == i) {
+      t[n] = max(t[n], x);
+      return;
+    }
+    int mid = (b + e) >> 1, l = n << 1, r = l | 1;
+    upd(l, b, mid, i, x);
+    upd(r, mid + 1, e, i, x);
+    t[n] = max(t[l], t[r]);
+  }
+  int query(int n, int b, int e, int i, int j) {
+    if (b > j || e < i) return -inf;
+    if (b >= i && e <= j) return t[n];
+    int mid = (b + e) >> 1, l = n << 1, r = l | 1;
+    int L = query(l, b, mid, i, j);
+    int R = query(r, mid + 1, e, i, j);
+    return max(L, R);
+  }
+}t;
+int a[N], dp[N];
+int32_t main() {
+  ios_base::sync_with_stdio(0);
+  cin.tie(0);
+  int n; cin >> n;
+  set<int> se;
+  for (int i = 1; i <= n; i++) {
+    cin >> a[i];
+    se.insert(a[i]);
+  }
+  map<int, int> mp;
+  int id = 0;
+  for (auto x: se) {
+    mp[x] = ++id;
+  }
+  for (int i = 1; i <= n; i++) {
+    a[i] = mp[a[i]]; // coordinate compression, now all a[i] are 1 <= a[i] <= n which is cute
+  }
+  for (int i = 1; i <= n; i++) {
+    dp[i] = 1;
+    // int mx = 0;
+    // for (int j = 1; j < i; j++) {
+    //   if (a[j] < a[i]) {
+    //     mx = max(mx, dp[j]);
+    //   }
+    // }
+    // optimized the loop
+    if (a[i] != 1) {
+      int mx = t.query(1, 1, M, 1, a[i] - 1);
+      mx++;
+      dp[i] = max(dp[i], mx);
+    }
+    t.upd(1, 1, M, a[i], dp[i]);
+  }
+  int ans = 0;
+  for (int i = 1; i <= n; i++) {
+    ans = max(ans, dp[i]);
+  }
+  cout << ans << '\n';
+  return 0;
+}
+\end{lstlisting}
+
+\subsection{longest common sub sequence}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 3030;
+string a, b;
+int dp[N][N];
+int lcs(int i, int j) {
+  if (i >= a.size() or j >= b.size()) return 0;
+  if (dp[i][j] != -1) return dp[i][j];
+  int ans = lcs(i + 1, j);
+  ans = max(ans, lcs(i, j + 1));
+  if (a[i] == b[j]) {
+    ans = max(ans, lcs(i + 1, j + 1) + 1);
+  }
+  return dp[i][j] = ans;
+}
+void print(int i, int j) {
+  if (i >= a.size() or j >= b.size()) return;
+  if (a[i] == b[j]) {
+    cout << a[i];
+    print(i + 1, j + 1);
+    return;
+  }
+  int x = lcs(i + 1, j);
+  int y = lcs(i, j + 1);
+  if (x >= y) {
+    print(i + 1, j);
+  }
+  else {
+    print(i, j + 1);
+  }
+}
+int32_t main() {
+  ios_base::sync_with_stdio(0);
+  cin.tie(0);
+  cin >> a >> b;
+  memset(dp, -1, sizeof dp);
+  // cout << lcs(0, 0) << '\n';
+  print(0, 0);
+  return 0;
+}
+\end{lstlisting}
+
+\subsection{max\_flow\_min2}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+const ll INF = 1e18;
+int n;
+const int N =  1e3+7;
+vector<vector<ll> >  capacity(N, vector<ll>(N,0));
+vector<vector<ll> >  capacity2(N, vector<ll>(N,0));
+vector<vector<int> >  is_edge(N, vector<int>(N,0));
+vector<vector<int> > adj(N);
+ll bfs(int s, int t, vector<int> &parent) {
+	fill(parent.begin(),parent.end(),-1);
+	parent[s] = -2;
+	queue< pair<int,ll> > q;
+	q.push({s,INF});
+	while(!q.empty()) {
+		int cur = q.front().first;
+		ll flow = q.front().second;
+		q.pop();
+ 
+		for(int next : adj[cur]) {
+			if( parent[next] == -1 && capacity[cur][next]) {
+				parent[next] = cur;
+				ll new_flow = min(flow,capacity[cur][next]);
+				if(next == t) {
+					return new_flow;
+				}
+				q.push({next,new_flow});
+			}
+		}
+ 	}
+ 	return 0;
+}
+ 
+ 
+ll maxflow(int s, int t) {
+	ll flow = 0 ;
+	vector<int> parent(n);
+	ll new_flow = 0;
+	//int yo = 10;
+	while(new_flow = bfs(s,t,parent)) {
+		debug(new_flow)
+		flow+=new_flow;
+		int cur = t;
+		while(cur!=s) {
+			debug(cur);
+			int prev = parent[cur];
+			capacity[prev][cur] -= new_flow;
+			capacity[cur][prev] += new_flow;
+			cur = prev;
+		}
+		debug(" ");
+ 
+	}
+	return flow;
+}
+ 
+void find_min_cut_vertices(int s) {
+	vector<int> parent(n);
+	fill(parent.begin(),parent.end(),-1);
+	parent[s] = -2;
+	queue<int> q; q.push(s);
+	vector<int> s_c; // contains the vertices that are reachable from source
+	while(!q.empty()) {
+		int cur = q.front();
+		s_c.push_back(cur);
+		q.pop();
+		for(int next: adj[cur]) {
+			if(parent[next]==-1 && capacity[cur][next] > 0) {
+				parent[next] = cur;
+				q.push(next);
+			}
+		}
+	}
+	vector<int> t_c;
+	for(int i = 1 ; i <= n; i++) {
+		if(find(s_c.begin(),s_c.end(),i) == s_c.end()) {
+			t_c.push_back(i);
+		}
+	}
+	for(auto x : s_c) {
+		for(auto y : t_c) {
+ 
+			if(is_edge[x][y]==1){
+				cout << x << " " << y << "\n";
+			}
+		}
+	}
+ 
+}
+ 
+void solve() {
+	int m; cin >>n >> m;n++;
+	while(m--) {
+		int u, v; ll w; cin >> u >> v;;
+		capacity[u][v] += 1;
+		capacity[v][u]+= 1;
+		capacity2[u][v] += 1;
+		capacity2[v][u]+= 1;
+		adj[u].push_back(v);
+		adj[v].push_back(u);
+		is_edge[u][v] = 1;
+		is_edge[v][u] = 1;
+	}
+	//debug(adj);
+	cout << maxflow(1,n-1) << "\n";
+	debug(capacity);
+	find_min_cut_vertices(1);
+}\end{lstlisting}
+
+\subsection{ordered set}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+#include<ext/pb_ds/assoc_container.hpp>
+#include<ext/pb_ds/tree_policy.hpp>
+using namespace __gnu_pbds;
+using namespace std;
+template <typename T> using o_set = tree<T, null_type, less<T>, rb_tree_tag, tree_order_statistics_node_update>;
+
+int32_t main() {
+  ios_base::sync_with_stdio(0);
+  cin.tie(0);
+  o_set<int> se;
+  se.insert(4);
+  se.insert(2);
+  se.insert(5);
+  // sorted set se = [2, 4, 5]
+  cout << se.order_of_key(5) << '\n'; // number of elements < 5
+  cout << se.order_of_key(6) << '\n'; // number of elements < 6
+  cout << (*se.find_by_order(1)) << '\n'; // if you imagine this as a 0-indexed vector, what is se[1]?
+  return 0;
+}
+\end{lstlisting}
+
+\subsection{rerooting tree}
+\begin{lstlisting}
+// rerooting template taken from kartik arora
+#include<bits/stdc++.h>
+using namespace std;
+ll t,n,m,x,i,j,k,q;
+vector<int> tree[200001];
+int depth[200001];
+int ans[200001];
+int d[200001];
+void reset() {
+    for(int i = 1;  i <= n; i++) {
+        tree[i].clear();
+        depth[i] = 0;
+        ans[i] = 0;
+        d[i] = 0;
+    }
+}
+void eval_depth(int src, int par)
+{
+    int src_depth = 0;
+    for(int child : tree[src])
+    {
+        if(child != par)
+        {
+            eval_depth(child, src);
+            src_depth = max(src_depth, 1 + depth[child]);
+        }
+    }
+    depth[src] = src_depth;
+}
+void solve(int src, int par, int par_ans)
+{
+    vector<int> prefixMax, suffixMax;
+    // get depth of child nodes.
+    for(int child : tree[src])
+    {
+        if(child != par)
+        {
+            prefixMax.push_back(depth[child]);
+            suffixMax.push_back(depth[child]);
+        }
+    }
+    // build prefix and suffix
+    for(int i = 1; i < prefixMax.size(); i++)
+        prefixMax[i] = max(prefixMax[i], prefixMax[i-1]);
+    for(int i = (int)suffixMax.size() - 2; i >= 0; i--)
+        suffixMax[i] = max(suffixMax[i], suffixMax[i+1]);
+ 
+    //eval ans for every child c_no
+    int c_no = 0;
+    for(int child : tree[src])
+    {
+        if(child != par)
+        {
+            int op1 = (c_no == 0) ? INT_MIN : prefixMax[c_no - 1];
+            int op2 = (c_no == (int)suffixMax.size() - 1) ? INT_MIN : suffixMax[c_no + 1];
+            int partial_ans = 1 + max(par_ans, max(op1,op2));
+ 
+            solve(child, src, partial_ans);
+            c_no++;
+        }
+    }
+ 
+    //eval ans for src
+    ans[src] = 1 + max(par_ans, (prefixMax.empty() ? -1 : prefixMax.back()));
+}
+void dfs(int u, int p){
+    d[u] = d[p] + 1;
+    for(auto v : tree[u]) {
+        if(v!=p) {
+            dfs(v,u);
+        }
+    }
+}
+int main() {
+   //cin >> t;
+   cin >> t;
+   while(t--)
+   {
+        int val, val2;
+        cin >> n >> val >> val2;
+        fr(0,n-1)
+        {
+            int u,v;
+            cin >> u >> v;
+            tree[u].push_back(v);
+            tree[v].push_back(u);
+        }
+        eval_depth(1, 0);
+        solve(1, 0, -1);
+        ll best = 0;
+        dfs(1,0);
+        fr(1,n+1){
+            best = max(best, 1ll*(ans[i]) * val - 1ll*(d[i] - 1) * (val2) );
+        }
+        cout << best << "\n";
+        reset();
+   }
+   return 0;
+}
+\end{lstlisting}
+
+\subsection{sos dp}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+#define int long long int
+using namespace std;
+int N = 20;
+int dp[1<<20];
+int freq[1<<20];
+int freq2[1<<20];
+void forward(int dp[]) {
+	for(int bit = 0 ; bit <= N ; bit++) {
+		for(int mask = 0 ;  mask < (1 << N); mask++) {
+			if(mask & (1 << bit)) {
+				dp[mask]+=dp[mask^(1 << bit)];
+			}
+		}
+	}
+}
+void backward(int dp[]) {
+	for(int bit = 0 ; bit <= N ; bit++) {
+		for(int mask = 0 ;  mask < (1 << N); mask++) {
+			if(mask & (1 << bit)) {
+				dp[mask]-=dp[mask^(1 << bit)];
+			}
+		}
+	}
+}
+void forward2(int dp[]) {
+	for(int bit = 0 ; bit <= N ; bit++) {
+		for(int mask = 0 ;  mask < (1 << N); mask++) {
+			if(mask & (1 << bit)) {
+				dp[mask^(1 << bit)]+=dp[mask];
+			}
+		}
+	}
+}
+void backward2(int dp[]) {
+	for(int bit = 0 ; bit <= N ; bit++) {
+		for(int mask = 0 ;  mask < (1 << N); mask++) {
+			if(mask & (1 << bit)) {
+				dp[mask^(1 << bit)]-=dp[mask];
+			}
+		}
+	}
+}
+int32_t main() {
+	int n; cin >> n;
+	int a[n];
+	for(int i = 0 ; i < n; i++) {
+		int x; cin >> x; a[i] = x;
+		freq[x]++;
+		freq2[x]++;
+	}
+	forward(freq);
+	forward2(freq2);
+	for(int i = 0 ; i < n;  i++) {
+		cout << freq[a[i]] << " " << freq2[a[i]] << " " << n - freq[(a[i]^((1<<20) - 1))]<<"\n";
+	}
+}
+\end{lstlisting}
+
+\subsection{string double hashing}
+\begin{lstlisting}
+#include<bits/stdc++.h>
+using namespace std;
+const int N = 1e6 + 9;
+const int p1 = 137, mod1 = 127657753, p2 = 277, mod2 = 987654319;
+int power(long long n, long long k, int mod) {
+  int ans = 1 % mod; n %= mod; if (n < 0) n += mod;
+  while (k) {
+    if (k & 1) ans = (long long) ans * n % mod;
+    n = (long long) n * n % mod;
+    k >>= 1;
+  }
+  return ans;
+}
+int ip1, ip2;
+pair<int, int> pw[N], ipw[N];
+void prec() {
+  pw[0] =  {1, 1};
+  for (int i = 1; i < N; i++) {
+    pw[i].first = 1LL * pw[i - 1].first * p1 % mod1;
+    pw[i].second = 1LL * pw[i - 1].second * p2 % mod2;
+  }
+  ip1 = power(p1, mod1 - 2, mod1);
+  ip2 = power(p2, mod2 - 2, mod2);
+  ipw[0] =  {1, 1};
+  for (int i = 1; i < N; i++) {
+    ipw[i].first = 1LL * ipw[i - 1].first * ip1 % mod1;
+    ipw[i].second = 1LL * ipw[i - 1].second * ip2 % mod2;
+  }
+}
+pair<int, int> string_hash(string s) {
+  int n = s.size();
+  pair<int, int> hs({0, 0});
+  for (int i = 0; i < n; i++) {
+    hs.first += 1LL * s[i] * pw[i].first % mod1;
+    hs.first %= mod1;
+    hs.second += 1LL * s[i] * pw[i].second % mod2;
+    hs.second %= mod2;
+  }
+  return hs;
+}
+pair<int, int> pref[N];
+void build(string s) {
+  int n = s.size();
+  for (int i = 0; i < n; i++) {
+    pref[i].first = 1LL * s[i] * pw[i].first % mod1;
+    if (i) pref[i].first = (pref[i].first + pref[i - 1].first) % mod1;
+    pref[i].second = 1LL * s[i] * pw[i].second % mod2;
+    if (i) pref[i].second = (pref[i].second + pref[i - 1].second) % mod2;
+  }
+}
+pair<int, int> get_hash(int i, int j) {
+  assert(i <= j);
+  pair<int, int> hs({0, 0});
+  hs.first = pref[j].first;
+  if (i) hs.first = (hs.first - pref[i - 1].first + mod1) % mod1;
+  hs.first = 1LL * hs.first * ipw[i].first % mod1;
+  hs.second = pref[j].second;
+  if (i) hs.second = (hs.second - pref[i - 1].second + mod2) % mod2;
+  hs.second = 1LL * hs.second * ipw[i].second % mod2;
+  return hs;
+}
+int32_t main() {
+  ios_base::sync_with_stdio(0);
+  cin.tie(0);
+  prec();
+  string a, b; cin >> a >> b;
+  build(a);
+  int ans = 0, n = a.size(), m = b.size();
+  auto hash_b = string_hash(b);
+  for (int i = 0; i + m - 1 < n; i++) {
+    ans += get_hash(i, i + m - 1) == hash_b;
+  }
+  cout << ans << '\n';
+  return 0;
+}
+\end{lstlisting}
+
+\subsection{wavelet tree base template}
+\begin{lstlisting}
+#include <bits/stdc++.h>
+using namespace std;
+const int mod = 1000000007;
+const int N = 3e5, M = N;
+//=======================
+const int MAX = 1e6;
+vector<int> g[N];
+int a[N];
+struct wavelet_tree{
+	#define vi vector<int>
+	#define pb push_back
+	int lo, hi;
+	wavelet_tree *l, *r;
+	vi b;
+	
+	//nos are in range [x,y]
+	//array indices are [from, to)
+	wavelet_tree(int *from, int *to, int x, int y){
+		lo = x, hi = y;
+		if(lo == hi or from >= to) return;
+		int mid = (lo+hi)/2;
+		auto f = [mid](int x){
+			return x <= mid;
+		};
+		b.reserve(to-from+1);
+		b.pb(0);
+		for(auto it = from; it != to; it++)
+			b.pb(b.back() + f(*it));
+		//see how lambda function is used here	
+		auto pivot = stable_partition(from, to, f);
+		l = new wavelet_tree(from, pivot, lo, mid);
+		r = new wavelet_tree(pivot, to, mid+1, hi);
+	}
+	
+	//kth smallest element in [l, r]
+	int kth(int l, int r, int k){
+		if(l > r) return 0;
+		if(lo == hi) return lo;
+		int inLeft = b[r] - b[l-1];
+		int lb = b[l-1]; //amt of nos in first (l-1) nos that go in left 
+		int rb = b[r]; //amt of nos in first (r) nos that go in left
+		if(k <= inLeft) return this->l->kth(lb+1, rb , k);
+		return this->r->kth(l-lb, r-rb, k-inLeft);
+	}
+	
+	//count of nos in [l, r] Less than or equal to k
+	int LTE(int l, int r, int k) {
+		if(l > r or k < lo) return 0;
+		if(hi <= k) return r - l + 1;
+		int lb = b[l-1], rb = b[r];
+		return this->l->LTE(lb+1, rb, k) + this->r->LTE(l-lb, r-rb, k);
+	}
+  
+	//count of nos in [l, r] equal to k
+	int count(int l, int r, int k) {
+		if(l > r or k < lo or k > hi) return 0;
+		if(lo == hi) return r - l + 1;
+		int lb = b[l-1], rb = b[r], mid = (lo+hi)/2;
+		if(k <= mid) return this->l->count(lb+1, rb, k);
+		return this->r->count(l-lb, r-rb, k);
+	}
+	~wavelet_tree(){
+		delete l;
+		delete r;
+	}
+};
+int main()
+{
+	ios_base::sync_with_stdio(false);
+	cin.tie(NULL);
+	srand(time(NULL));
+	int i,n,k,j,q,l,r;
+	cin >> n;
+	for(int i=0;i<n;i++) cin >> a[i+1];
+	wavelet_tree T(a+1, a+n+1, 1, MAX);
+	cin >> q;
+	while(q--){
+		int x;
+		cin >> x;
+		cin >> l >> r >> k;
+		if(x == 0){
+			//kth smallest
+			cout << "Kth smallest: ";
+			cout << T.kth(l, r, k) << endl;
+		}
+		if(x == 1){
+			//less than or equal to K
+			cout << "LTE: ";
+			cout << T.LTE(l, r, k) << endl;
+		}
+		if(x == 2){
+			//count occurence of K in [l, r]
+			cout << "Occurence of K: ";
+			cout << T.count(l, r, k) << endl;
+		}
+	}
+	return 0;
+} 
+
+\end{lstlisting}
+
+\end{multicols}
+\end{document}
