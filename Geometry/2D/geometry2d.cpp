@@ -280,34 +280,64 @@ ll interior_lattice_points(vector<Point>& p) {
     return ((ll)abs(polygon_area2(p)) - boundary_lattice_points(p) + 2) / 2;
 }
 
-// Andrew's monotone chain. O(n log n). returns hull in CCW order, starting from the lowest-left point.
-// keep_collinear = false -> only corner points; true -> also points lying on hull edges
-vector<Point> convex_hull(vector<Point> pts, bool keep_collinear = false) {
-    sort(pts.begin(), pts.end());
-    pts.erase(unique(pts.begin(), pts.end()), pts.end());
-    int n = pts.size();
-    if (n <= 2) return pts;
-    bool all_collinear = true;
-    for (int i = 2; i < n; i++) if (orient(pts[0], pts[1], pts[i]) != 0) all_collinear = false;
-    if (all_collinear) return keep_collinear ? pts : vector<Point>{pts[0], pts[n - 1]};
 
-    auto bad = [&](Point a, Point b, Point c) {
-        int o = orient(a, b, c);
+// p must be sorted + unique. Returns indices of hull vertices (CCW).
+vector<int> hull_idx(const vector<Point>& p, bool keep_collinear) {
+    int n = p.size();
+    vector<int> id(n);
+    iota(id.begin(), id.end(), 0);
+    if (n <= 2) return id;
+    bool all_collinear = true;
+    for (int i = 2; i < n; i++) if (orient(p[0], p[1], p[i]) != 0) { all_collinear = false; break; }
+    if (all_collinear) return keep_collinear ? id : vector<int>{0, n - 1};
+
+    auto bad = [&](int a, int b, int c) {
+        int o = orient(p[a], p[b], p[c]);
         return keep_collinear ? o < 0 : o <= 0;
     };
-    vector<Point> h(2 * n);
+    vector<int> h(2 * n);
     int k = 0;
     for (int i = 0; i < n; i++) {                                  // lower hull
-        while (k >= 2 && bad(h[k - 2], h[k - 1], pts[i])) k--;
-        h[k++] = pts[i];
+        while (k >= 2 && bad(h[k - 2], h[k - 1], i)) k--;
+        h[k++] = i;
     }
     for (int i = n - 2, t = k + 1; i >= 0; i--) {                  // upper hull
-        while (k >= t && bad(h[k - 2], h[k - 1], pts[i])) k--;
-        h[k++] = pts[i];
+        while (k >= t && bad(h[k - 2], h[k - 1], i)) k--;
+        h[k++] = i;
     }
     h.resize(k - 1);
     return h;
 }
+
+// Same signature and behavior as before. O(n log n)
+vector<Point> convex_hull(vector<Point> pts, bool keep_collinear = false) {
+    sort(pts.begin(), pts.end());
+    pts.erase(unique(pts.begin(), pts.end()), pts.end());
+    vector<int> id = hull_idx(pts, keep_collinear);
+    vector<Point> h; h.reserve(id.size());
+    for (int i : id) h.push_back(pts[i]);
+    return h;
+}
+
+// Onion peeling: sorts once, then each layer is linear. O(n log n + n * layers)
+vector<vector<Point>> onion_layers(vector<Point> pts, bool keep_collinear = false) {
+    sort(pts.begin(), pts.end());
+    pts.erase(unique(pts.begin(), pts.end()), pts.end());
+    vector<vector<Point>> layers;
+    while (true) {
+        vector<int> id = hull_idx(pts, keep_collinear);
+        if (id.size() <= 2) break;
+        vector<char> on(pts.size(), 0);
+        vector<Point> L; L.reserve(id.size());
+        for (int i : id) { on[i] = 1; L.push_back(pts[i]); }
+        layers.push_back(L);
+        vector<Point> nxt; nxt.reserve(pts.size() - id.size());
+        for (size_t i = 0; i < pts.size(); i++) if (!on[i]) nxt.push_back(pts[i]);
+        pts.swap(nxt);                                             // stays sorted
+    }
+    return layers;
+}
+
 
 // rotating calipers. hull = CCW, no collinear points. returns SQUARED max distance between two points
 T convex_diameter2(vector<Point>& h) {
